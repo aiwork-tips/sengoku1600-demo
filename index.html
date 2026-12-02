@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Sengoku Simulation | Japanese Historical Battles in 3D</title>
-<meta name="description" content="Watch Minatogawa, Okehazama, Kawanakajima, Mikatagahara, Nagashino, Honnō-ji, Yamazaki, Shizugatake, Sekigahara, Sanada-maru, Osaka, Dan-no-ura, Ichi-no-Tani, both Mongol invasions, Shimabara, Toba–Fushimi and Hakodate unfold in 3D — or make the key decisions yourself and find other endings. Free, runs in your browser.">
+<meta name="description" content="Watch Minatogawa, Okehazama, Kawanakajima, Mikatagahara, Nagashino, Honnō-ji, Yamazaki, Shizugatake, Sekigahara, Sanada-maru, Osaka, Dan-no-ura, Ichi-no-Tani, both Mongol invasions, Komaki–Nagakute, Shimabara, Toba–Fushimi and Hakodate unfold in 3D — or make the key decisions yourself and find other endings. Free, runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sengoku Simulation | Japanese Historical Battles in 3D">
 <meta property="og:description" content="Watch the Battle of Sekigahara (1600) unfold in 3D, phase by phase, with commander profiles and a timeline.">
@@ -2725,6 +2725,7 @@ body[data-career-unit="shinsengumi"] #lbl-shinsengumi::before, body[data-career-
 .if-card.c-olive .ifc-top { background: #7d7a22; color: #fff; }
 .if-card.c-ocean .ifc-top { background: #2e6a9e; color: #fff; }
 .if-card.c-slate .ifc-top { background: #4a5a6e; color: #fff; }
+.if-card.c-ochre .ifc-top { background: #a8741a; color: #fff; }
 .ifc-year { font-family: 'Dela Gothic One', sans-serif; font-size: 13px; background: #fff; color: #1b1b1f; border: 2px solid #1b1b1f; border-radius: 8px; padding: 1px 8px; }
 .ifc-name { font-family: 'Dela Gothic One', sans-serif; font-size: 21px; line-height: 1.2; }
 .ifc-q { display: block; font-size: 17px; font-weight: 900; padding: 14px 16px 6px; line-height: 1.45; }
@@ -3256,7 +3257,7 @@ setTimeout(updateAppHeight, 1000);
 const BATTLE_ID = (() => {
   try {
     const b = new URLSearchParams(location.search).get('battle');
-    return ['okehazama', 'nagashino', 'kawanakajima', 'mikatagahara', 'honnoji', 'yamazaki', 'shizugatake', 'minatogawa', 'osaka-summer', 'osaka-winter', 'dannoura', 'koan', 'toba-fushimi', 'shimabara', 'ichinotani', 'bunei', 'hakodate'].includes(b) ? b : 'sekigahara';
+    return ['okehazama', 'nagashino', 'kawanakajima', 'mikatagahara', 'honnoji', 'yamazaki', 'shizugatake', 'minatogawa', 'osaka-summer', 'osaka-winter', 'dannoura', 'koan', 'toba-fushimi', 'shimabara', 'ichinotani', 'bunei', 'hakodate', 'komaki'].includes(b) ? b : 'sekigahara';
   } catch (e) { return 'sekigahara'; }
 })();
 const IS_OKE = BATTLE_ID === 'okehazama';
@@ -3276,11 +3277,12 @@ const IS_SHIMA = BATTLE_ID === 'shimabara';
 const IS_ICHI = BATTLE_ID === 'ichinotani';
 const IS_BUNEI = BATTLE_ID === 'bunei';
 const IS_HAKO = BATTLE_ID === 'hakodate';
+const IS_KOMA = BATTLE_ID === 'komaki';
 // 合戦ごとの差し替え口(関ヶ原では空のまま)
 const BX = {};
-const GENERAL_IDS = { sekigahara: ['ieyasu', 'mitsunari'], okehazama: ['nobunaga', 'yoshimoto'], nagashino: ['nobunaga', 'katsuyori'], kawanakajima: ['shingen', 'kenshin'], mikatagahara: ['ieyasu', 'shingen'], honnoji: ['mitsuhide', 'nobunaga'], yamazaki: ['hideyoshi', 'mitsuhide'], shizugatake: ['hideyoshi', 'katsuie'], minatogawa: ['takauji', 'masashige'], 'osaka-summer': ['ieyasu', 'nobushige'], 'osaka-winter': ['ieyasu', 'nobushige'], dannoura: ['yoshitsune', 'tomomori'], koan: ['shoni', 'fan'], 'toba-fushimi': ['saigo', 'yoshinobu'], shimabara: ['nobutsuna', 'shiro'], ichinotani: ['yoshitsune', 'munemori'], bunei: ['kagesuke', 'hindu'], hakodate: ['kuroda', 'enomoto'] }[BATTLE_ID];
-const GENERAL_SIDE = { sekigahara: { ieyasu: 'right', mitsunari: 'left' }, okehazama: { nobunaga: 'left', yoshimoto: 'right' }, nagashino: { nobunaga: 'left', katsuyori: 'right' }, kawanakajima: { shingen: 'right', kenshin: 'left' }, mikatagahara: { ieyasu: 'right', shingen: 'left' }, honnoji: { mitsuhide: 'right', nobunaga: 'left' }, yamazaki: { hideyoshi: 'right', mitsuhide: 'left' }, shizugatake: { hideyoshi: 'right', katsuie: 'left' }, minatogawa: { takauji: 'right', masashige: 'left' }, 'osaka-summer': { ieyasu: 'right', nobushige: 'left' }, 'osaka-winter': { ieyasu: 'right', nobushige: 'left' }, dannoura: { yoshitsune: 'right', tomomori: 'left' }, koan: { shoni: 'right', fan: 'left' }, 'toba-fushimi': { saigo: 'right', yoshinobu: 'left' }, shimabara: { nobutsuna: 'right', shiro: 'left' }, ichinotani: { yoshitsune: 'right', munemori: 'left' }, bunei: { kagesuke: 'right', hindu: 'left' }, hakodate: { kuroda: 'right', enomoto: 'left' } }[BATTLE_ID];
-const DM_START = { sekigahara: 4, okehazama: 5, nagashino: 0, kawanakajima: 0, mikatagahara: 2, honnoji: 2, yamazaki: 0, shizugatake: 1, minatogawa: 3, 'osaka-summer': 2, 'osaka-winter': 2, dannoura: 1, koan: 4, 'toba-fushimi': 3, shimabara: 2, ichinotani: 0, bunei: 2, hakodate: 2 }[BATTLE_ID];
+const GENERAL_IDS = { sekigahara: ['ieyasu', 'mitsunari'], okehazama: ['nobunaga', 'yoshimoto'], nagashino: ['nobunaga', 'katsuyori'], kawanakajima: ['shingen', 'kenshin'], mikatagahara: ['ieyasu', 'shingen'], honnoji: ['mitsuhide', 'nobunaga'], yamazaki: ['hideyoshi', 'mitsuhide'], shizugatake: ['hideyoshi', 'katsuie'], minatogawa: ['takauji', 'masashige'], 'osaka-summer': ['ieyasu', 'nobushige'], 'osaka-winter': ['ieyasu', 'nobushige'], dannoura: ['yoshitsune', 'tomomori'], koan: ['shoni', 'fan'], 'toba-fushimi': ['saigo', 'yoshinobu'], shimabara: ['nobutsuna', 'shiro'], ichinotani: ['yoshitsune', 'munemori'], bunei: ['kagesuke', 'hindu'], hakodate: ['kuroda', 'enomoto'], komaki: ['ieyasu', 'hideyoshi'] }[BATTLE_ID];
+const GENERAL_SIDE = { sekigahara: { ieyasu: 'right', mitsunari: 'left' }, okehazama: { nobunaga: 'left', yoshimoto: 'right' }, nagashino: { nobunaga: 'left', katsuyori: 'right' }, kawanakajima: { shingen: 'right', kenshin: 'left' }, mikatagahara: { ieyasu: 'right', shingen: 'left' }, honnoji: { mitsuhide: 'right', nobunaga: 'left' }, yamazaki: { hideyoshi: 'right', mitsuhide: 'left' }, shizugatake: { hideyoshi: 'right', katsuie: 'left' }, minatogawa: { takauji: 'right', masashige: 'left' }, 'osaka-summer': { ieyasu: 'right', nobushige: 'left' }, 'osaka-winter': { ieyasu: 'right', nobushige: 'left' }, dannoura: { yoshitsune: 'right', tomomori: 'left' }, koan: { shoni: 'right', fan: 'left' }, 'toba-fushimi': { saigo: 'right', yoshinobu: 'left' }, shimabara: { nobutsuna: 'right', shiro: 'left' }, ichinotani: { yoshitsune: 'right', munemori: 'left' }, bunei: { kagesuke: 'right', hindu: 'left' }, hakodate: { kuroda: 'right', enomoto: 'left' }, komaki: { ieyasu: 'right', hideyoshi: 'left' } }[BATTLE_ID];
+const DM_START = { sekigahara: 4, okehazama: 5, nagashino: 0, kawanakajima: 0, mikatagahara: 2, honnoji: 2, yamazaki: 0, shizugatake: 1, minatogawa: 3, 'osaka-summer': 2, 'osaka-winter': 2, dannoura: 1, koan: 4, 'toba-fushimi': 3, shimabara: 2, ichinotani: 0, bunei: 2, hakodate: 2, komaki: 2 }[BATTLE_ID];
 const ENDINGS_KEY = BATTLE_ID === 'sekigahara' ? 'sg_endings' : 'sg_endings_' + BATTLE_ID;
 
 const eras = [
@@ -3334,6 +3336,7 @@ const eras = [
       { id: 'honnoji', year: '1582', name: '本能寺の変', east: { name: '明智軍', force: '約1万3千' }, west: { name: '織田信長', force: '約100' }, winner: 'east', winnerName: '明智光秀', implemented: true },
       { id: 'yamazaki', year: '1582', name: '山崎の戦い', east: { name: '羽柴軍', force: '約4万' }, west: { name: '明智軍', force: '約1万6千' }, winner: 'east', winnerName: '羽柴軍', implemented: true },
       { id: 'shizugatake', year: '1583', name: '賤ヶ岳の戦い', east: { name: '羽柴軍', force: '約5万' }, west: { name: '柴田軍', force: '約3万' }, winner: 'east', winnerName: '羽柴軍', implemented: true },
+      { id: 'komaki', year: '1584', name: '小牧・長久手の戦い', east: { name: '徳川・織田信雄軍', force: '約1万6千' }, west: { name: '羽柴軍', force: '約10万(諸説)' }, winner: 'east', winnerName: '長久手は徳川軍(和睦は秀吉有利)', implemented: true },
       { id: 'sekigahara', year: '1600', name: '関ヶ原の戦い', east: { name: '東軍(徳川)', force: '約7万4千' }, west: { name: '西軍(石田)', force: '約8万2千' }, winner: 'east', winnerName: '東軍・徳川家康', implemented: true },
     ],
   },
@@ -3379,7 +3382,7 @@ try {
 const STR = {
   en: {
     'meta.title': 'Sengoku Simulation | Japanese Historical Battles in 3D',
-    'meta.desc': 'Watch Minatogawa, Okehazama, Kawanakajima, Mikatagahara, Nagashino, Honnō-ji, Yamazaki, Shizugatake, Sekigahara, Sanada-maru, Osaka, Dan-no-ura, Ichi-no-Tani, both Mongol invasions, Shimabara, Toba–Fushimi and Hakodate unfold in 3D — or make the key decisions yourself and find other endings. Free, runs in your browser.',
+    'meta.desc': 'Watch Minatogawa, Okehazama, Kawanakajima, Mikatagahara, Nagashino, Honnō-ji, Yamazaki, Shizugatake, Sekigahara, Sanada-maru, Osaka, Dan-no-ura, Ichi-no-Tani, both Mongol invasions, Komaki–Nagakute, Shimabara, Toba–Fushimi and Hakodate unfold in 3D — or make the key decisions yourself and find other endings. Free, runs in your browser.',
     'home.title': 'SENGOKU',
     'title.sub': 'Famous battles of Japan in 3D. Watch them unfold — or change how they end.',
     'title.history': 'Watch History',
@@ -3430,7 +3433,7 @@ const STR = {
   },
   ja: {
     'meta.title': '戦国シミュレーション',
-    'meta.desc': '湊川・桶狭間・川中島・三方ヶ原・長篠・本能寺・山崎・賤ヶ岳・関ヶ原・大坂冬の陣・大坂夏の陣・壇ノ浦・一ノ谷・文永の役・弘安の役・島原の乱・鳥羽伏見・箱館戦争を3Dで再現。史実をたどるだけでなく、自分で決断して別の結末も探せる。無料・ブラウザで動作。',
+    'meta.desc': '湊川・桶狭間・川中島・三方ヶ原・長篠・本能寺・山崎・賤ヶ岳・関ヶ原・大坂冬の陣・大坂夏の陣・壇ノ浦・一ノ谷・文永の役・弘安の役・小牧長久手・島原の乱・鳥羽伏見・箱館戦争を3Dで再現。史実をたどるだけでなく、自分で決断して別の結末も探せる。無料・ブラウザで動作。',
     'home.title': '戦国',
     'title.sub': '日本の合戦を3Dで。史実をたどるか、歴史を変えるか。',
     'title.history': '史実を見る',
@@ -3511,6 +3514,7 @@ const EN_BATTLES = {
   honnoji: { name: 'Honnō-ji Incident', east: { name: 'Akechi', force: '~13,000' }, west: { name: 'Oda Nobunaga', force: '~100' }, winnerName: 'Akechi Mitsuhide' },
   yamazaki: { name: 'Battle of Yamazaki', east: { name: 'Hashiba', force: '~40,000' }, west: { name: 'Akechi', force: '~16,000' }, winnerName: 'Hashiba' },
   shizugatake: { name: 'Battle of Shizugatake', east: { name: 'Hashiba', force: '~50,000' }, west: { name: 'Shibata', force: '~30,000' }, winnerName: 'Hashiba' },
+  komaki: { name: 'Battle of Komaki–Nagakute', east: { name: 'Tokugawa & Oda Nobukatsu', force: '~16,000' }, west: { name: 'Hashiba', force: '~100,000 (accounts vary)' }, winnerName: 'Tokugawa at Nagakute (Hideyoshi won the peace)' },
   sekigahara: { name: 'Battle of Sekigahara', east: { name: 'Eastern Army (Tokugawa)', force: '~74,000' }, west: { name: 'Western Army (Ishida)', force: '~82,000' }, winnerName: 'Eastern Army · Tokugawa Ieyasu' },
   'osaka-winter': { name: 'Siege of Osaka: Winter Campaign', east: { name: 'Tokugawa', force: '~200,000' }, west: { name: 'Toyotomi', force: '~90,000' }, winnerName: 'Peace treaty' },
   'osaka-summer': { name: 'Siege of Osaka: Summer Campaign', east: { name: 'Tokugawa', force: '~150,000' }, west: { name: 'Toyotomi', force: '~50,000' }, winnerName: 'Tokugawa' },
@@ -3787,6 +3791,8 @@ const IF_BATTLES = [
     q: { ja: 'もしも義元が、本陣の守りを固めていたら？', en: 'What if Yoshimoto had stayed on guard?' } },
   { id: 'nagashino', endings: 5, key: 'sg_endings_nagashino', color: 'cyan',
     q: { ja: 'もしも勝頼が、柵の端を回り込んでいたら？', en: 'What if Katsuyori had gone around the fence?' } },
+  { id: 'komaki', endings: 4, key: 'sg_endings_komaki', color: 'ochre',
+    q: { ja: 'もしも家康が、小牧山を動かなかったら？', en: 'What if Ieyasu had never left Mount Komaki?' } },
   { id: 'hakodate', endings: 4, key: 'sg_endings_hakodate', color: 'slate',
     q: { ja: 'もしも土方歳三が、五稜郭に残っていたら？', en: 'What if Hijikata Toshizō had stayed at Goryōkaku?' } },
   { id: 'bunei', endings: 4, key: 'sg_endings_bunei', color: 'ocean',
@@ -4141,7 +4147,7 @@ document.getElementById('backFromSim').addEventListener('click', () => {
 });
 
 // ========= シミュレーション =========
-const PLAYABLE_BATTLES = ['sekigahara', 'okehazama', 'nagashino', 'kawanakajima', 'mikatagahara', 'honnoji', 'yamazaki', 'shizugatake', 'minatogawa', 'osaka-summer', 'osaka-winter', 'dannoura', 'koan', 'toba-fushimi', 'shimabara', 'ichinotani', 'bunei', 'hakodate'];
+const PLAYABLE_BATTLES = ['sekigahara', 'okehazama', 'nagashino', 'kawanakajima', 'mikatagahara', 'honnoji', 'yamazaki', 'shizugatake', 'minatogawa', 'osaka-summer', 'osaka-winter', 'dannoura', 'koan', 'toba-fushimi', 'shimabara', 'ichinotani', 'bunei', 'hakodate', 'komaki'];
 function openSimulation(battleId) {
   if (!PLAYABLE_BATTLES.includes(battleId)) return;
   if (battleId !== BATTLE_ID) {
@@ -6468,6 +6474,7 @@ const HORSE_COATS = [0x6b4428, 0x5a3820, 0x3a2a20, 0x7a5232, 0x2a2420, 0x8a7a68]
 // 騎馬の割合(合戦ごと)。指定がなければ総大将の隊 18%、ほかは 8%
 const CAVALRY_RATIO = {
   nagashino: { katsuyori: 0.3, baba: 0.45, yamagata: 0.5, sanada: 0.45, naito: 0.4, tsuchiya: 0.4, nobukado: 0.35, nobutoyo: 0.35, nobuzane: 0.15, siege: 0.1, teppo: 0, okudaira: 0 },
+  komaki: { ieyasu: 0.3, nobukatsu: 0.3, sakai: 0.3, honda: 0.4, sakakibara: 0.4, ii: 0.5, hideyoshi: 0.3, hidetsugu: 0.3, ikeda: 0.4, mori: 0.4, hori: 0.4 },
   hakodate: { kuroda: 0.1, yamada: 0.1, betsudo: 0, kotetsu: 0, choyo: 0, enomoto: 0.1, hijikata: 0.3, otori: 0.1, nakajima: 0, nagai: 0, banryu: 0, kaiten: 0 },
   bunei: { kagesuke: 0.5, kikuchi: 0.6, takezaki: 0.8, shiraishi: 0.6, fukuda: 0.5, otomo: 0.4, hindu: 0.1, liu: 0.2, hong: 0.2, kim: 0.1, van: 0.15 },
   ichinotani: { yoshitsune: 0.7, noriyori: 0.5, doi: 0.5, kumagai: 0.6, tada: 0.4, munemori: 0.2, tomomori: 0.3, shigehira: 0.3, noritsune: 0.3, tadanori: 0.3, atsumori: 0.4 },
@@ -14137,6 +14144,356 @@ if (IS_HAKO) {
   ['enomoto', 'otori'].forEach(id => { kamonImages[id] = kamonImages.ieyasu; });
 }
 
+
+// ========================================================
+// ===== 19戦目: 小牧・長久手の戦い(?battle=komaki) =====
+// ========================================================
+// 尾張。x が東、z が南。北西に家康の小牧山、北に秀吉の楽田。南東の丘陵に長久手、その南に岩崎城。三河(岡崎)はさらに南東
+const KOMA_POS = {
+  komaki: [-42, -36], gakuden: [-8, -60], inuyama: [-16, -82], haguro: [-26, -60], obata: [-30, 2], ryusenji: [-18, -6],
+  hakusan: [6, 4], irokane: [12, 22], fujigane: [18, 30], hinokigane: [32, 18], hotokegane: [28, 38], iwasaki: [36, 58],
+};
+const KOMA_RIVERS = [
+  [[72, -44], [30, -28], [0, -18], [-30, -12], [-82, -4]],   // 庄内川
+  [[72, 26], [46, 30], [24, 46], [0, 52], [-82, 60]],         // 香流川
+];
+function komaTerrainHeight(x, z) {
+  const hill = (cx, cz, s, a) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / s) * a;
+  let h = 0.5 + __fbm(x * 0.05, z * 0.05, 3) * 0.5;
+  h += Math.max(0, x + z - 20) * 0.035 * (0.8 + __fbm(x * 0.07, z * 0.07, 3) * 0.5);   // 南東の尾張丘陵
+  h += hill(-42, -36, 38, 4.6);     // 小牧山
+  h += hill(-8, -60, 30, 0.9);      // 楽田
+  h += hill(12, 22, 16, 1.5);       // 色金山
+  h += hill(18, 30, 16, 1.7);       // 富士ケ根
+  h += hill(32, 18, 20, 1.3);       // 檜ケ根
+  h += hill(36, 58, 22, 2.0);       // 岩崎城
+  h += __fbm(x * 0.2, z * 0.2, 3) * 0.2;
+  let rd = 1e9;
+  KOMA_RIVERS.forEach(line => { for (let i = 0; i < line.length - 1; i++) rd = Math.min(rd, _segDist(x, z, line[i], line[i + 1])); });
+  const k = Math.exp(-(rd * rd) / 4);
+  h = h * (1 - k * 0.85) - k * 0.3;
+  return Math.max(-0.5, h);
+}
+let komaLastGun = 0;
+function buildKomaDecor() {
+  const rmat = new THREE.MeshStandardMaterial({ color: 0x6888a8, transparent: true, opacity: 0.75, roughness: 0.2, metalness: 0.3 });
+  KOMA_RIVERS.forEach((line, i) => {
+    const pts = line.map(([x, z]) => new THREE.Vector3(x, 0.12, z));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 70, i === 0 ? 1.6 : 0.8, 6, false), rmat);
+    tube.scale.y = 0.15;
+    scene.add(tube);
+  });
+  const wall = new THREE.MeshStandardMaterial({ color: 0xd8d0bc, roughness: 0.9 });
+  const roof = new THREE.MeshStandardMaterial({ color: 0x3a3a3e, roughness: 0.8, flatShading: true });
+  const earth = new THREE.MeshStandardMaterial({ color: 0x8a7a54, roughness: 1, flatShading: true });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 0.95 });
+  const castle = (x, z, s) => {
+    const g = new THREE.Group();
+    g.position.set(x, getTerrainHeight(x, z), z);
+    g.scale.setScalar(s);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.8, 2.2), wall);
+    base.position.y = 0.4; base.castShadow = true; g.add(base);
+    const r1 = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 2.0, 0.8, 4, 1), roof);
+    r1.rotation.y = Math.PI / 4; r1.scale.set(1.15, 1, 0.95); r1.position.y = 1.2; g.add(r1);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 1.1), wall);
+    top.position.y = 1.65; g.add(top);
+    const r2 = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 1.1, 0.6, 4, 1), roof);
+    r2.rotation.y = Math.PI / 4; r2.position.y = 2.3; g.add(r2);
+    scene.add(g);
+  };
+  // 小牧山(土塁と堀をめぐらせた陣城)
+  {
+    const [cx, cz] = KOMA_POS.komaki;
+    castle(cx, cz, 1.0);
+    [5.2, 7.6].forEach((R, ri) => {
+      const n = ri ? 22 : 16;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const x = cx + Math.cos(a) * R, z = cz + Math.sin(a) * R;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(2 * Math.PI * R / n + 0.2, 0.7, 0.7), earth);
+        m.position.set(x, getTerrainHeight(x, z) + 0.3, z); m.rotation.y = -a + Math.PI / 2; scene.add(m);
+      }
+    });
+  }
+  castle(...KOMA_POS.gakuden, 0.8);      // 楽田城(秀吉の本陣)
+  castle(...KOMA_POS.inuyama, 0.9);      // 犬山城
+  castle(...KOMA_POS.iwasaki, 0.7);      // 岩崎城
+  castle(...KOMA_POS.obata, 0.6);        // 小幡城
+  // 楽田のまわりの砦の柵
+  const stakeGeo = new THREE.CylinderGeometry(0.07, 0.09, 1.0, 5);
+  for (let x = -22; x <= 8; x += 1.0) {
+    const z = -50 + Math.sin(x * 0.2) * 1.2;
+    const st = new THREE.Mesh(stakeGeo, wood);
+    st.position.set(x, getTerrainHeight(x, z) + 0.45, z); st.rotation.x = 0.25; scene.add(st);
+  }
+  // 村
+  const houses = [];
+  [[-30, -20], [-12, -40], [-26, 8], [10, -10], [4, 48], [44, 68], [-50, 20], [-6, 30]].forEach(([vx, vz]) => {
+    for (let i = 0; i < 5; i++) houses.push([vx + (i % 3) * 1.8 - 1.8, vz + Math.floor(i / 3) * 1.8]);
+  });
+  const hm = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.6, 1.0), new THREE.MeshStandardMaterial({ color: 0xcfc4ad, roughness: 0.95 }), houses.length);
+  const rm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.01, 0.95, 0.5, 4, 1), roof, houses.length);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(1, 1, 1), p3 = new THREE.Vector3();
+  houses.forEach(([x, z], i) => {
+    const y = getTerrainHeight(x, z);
+    e.set(0, 0, 0); q.setFromEuler(e); p3.set(x, y + 0.3, z); sc.set(1, 1, 1); m4.compose(p3, q, sc); hm.setMatrixAt(i, m4);
+    e.set(0, Math.PI / 4, 0); q.setFromEuler(e); p3.set(x, y + 0.85, z); sc.set(0.95, 1, 0.8); m4.compose(p3, q, sc); rm.setMatrixAt(i, m4);
+  });
+  hm.castShadow = true; rm.castShadow = true;
+  scene.add(hm); scene.add(rm);
+}
+const KOMA_ROCKS = [];
+const KOMA_TREES = [];
+
+function makeKomaUnits() {
+  return {
+    ieyasu:     new Unit('ieyasu',     '徳', 'east', -42, -36, '徳川家康', 1.4, true),
+    nobukatsu:  new Unit('nobukatsu',  '雄', 'east', -48, -32, '織田信雄', 1.1),
+    sakai:      new Unit('sakai',      '酒', 'east', -32, -54, '酒井忠次', 1.0),
+    honda:      new Unit('honda',      '本', 'east', -48, -40, '本多忠勝', 0.9),
+    sakakibara: new Unit('sakakibara', '榊', 'east', -36, -30, '榊原康政', 1.1),
+    ii:         new Unit('ii',         '井', 'east', -38, -42, '井伊直政', 1.1),
+    hideyoshi:  new Unit('hideyoshi',  '羽', 'west', -10, -84, '羽柴秀吉', 1.5, true),
+    hidetsugu:  new Unit('hidetsugu',  '次', 'west', -2, -80, '羽柴秀次', 1.2),
+    ikeda:      new Unit('ikeda',      '池', 'west', -18, -76, '池田恒興', 1.1),
+    mori:       new Unit('mori',       '森', 'west', -24, -60, '森長可', 1.0),
+    hori:       new Unit('hori',       '堀', 'west', 4, -82, '堀秀政', 1.0),
+  };
+}
+
+// 特殊効果: 仏ケ根の鉄砲(ときどき小さな閃光と、うすい煙)
+function komaSpecialFx() {
+  const t = performance.now() / 1000;
+  const c = (typeof decideState !== 'undefined' && decideState.active) ? decideState.choices : {};
+  if (c[3] === 'stay') return;
+  if (!(currentPhase === 8 || currentPhase === 9) || t - komaLastGun < 0.45) return;
+  komaLastGun = t;
+  const x = 26 + (Math.random() - 0.5) * 6, z = 37 + (Math.random() - 0.5) * 4;
+  const y = getTerrainHeight(x, z) + 0.9;
+  addFx('flash', x, y, z, { s0: 0.8, s1: 1.6, life: 0.2, color: 0xffd080 });
+  if (Math.random() < 0.4) addFx('smoke', x, y + 0.2, z, { color: 0xf0ece4, life: 2.5, s0: 0.6, s1: 2.4, vy: 0.5, vx: 0.6, op: 0.4 });
+}
+function komaMomentSound(idx) {
+  if (idx === 0) {
+    horagai(0.24, 0, 2.2);
+  } else if (idx === 5) {
+    crowdSurge(0.3, 0.1, 3.0);
+    let d = 0.2;
+    for (let i = 0; i < 6; i++) { taiko(0.38, d); d += 0.22; }
+  } else if (idx === 8) {
+    crowdSurge(0.34, 0.1, 3.4);
+    let d = 0.1;
+    for (let i = 0; i < 8; i++) { taiko(0.42, d); d += 0.18; }
+  } else if (idx === 10) {
+    horagai(0.22, 0, 2.6);
+  }
+}
+
+if (IS_KOMA) {
+  Object.assign(BX, {
+    terrain: komaTerrainHeight, decor: buildKomaDecor, rocks: KOMA_ROCKS, trees: KOMA_TREES,
+    units: makeKomaUnits, fx: komaSpecialFx, sound: komaMomentSound, drum: [5, 8],
+    dom: { kicker: 'KOMAKI-NAGAKUTE · 3D', year: '1584', rename: [['mitsunari', 'hideyoshi']] },
+  });
+
+  const ALL0 = {
+    ieyasu: [-42, -36], nobukatsu: [-48, -32], sakai: [-32, -54], honda: [-48, -40], sakakibara: [-36, -30], ii: [-38, -42],
+    hideyoshi: [-10, -84], hidetsugu: [-2, -80], ikeda: [-18, -76], mori: [-24, -60], hori: [4, -82],
+  };
+  const U = (o) => Object.assign({}, ALL0, o);
+  const KOMAKI = { ieyasu: [-42, -36], nobukatsu: [-48, -32], sakai: [-36, -44], honda: [-48, -40], sakakibara: [-36, -30], ii: [-38, -42] };
+  const GAKU = { hideyoshi: [-8, -60], hidetsugu: [0, -54], ikeda: [-14, -52], mori: [-20, -54], hori: [6, -58] };
+  const RAID8 = { hidetsugu: [6, 4], hori: [30, 16], mori: [32, 44], ikeda: [38, 50] };   // 4月8日夜の中入り隊
+  const OBATA = { ieyasu: [-30, 2], nobukatsu: [-34, 6], ii: [-26, 6], sakakibara: [-14, -4] };
+  const HOME = { sakai: [-36, -44], honda: [-48, -40] };   // 小牧山の守り
+  const ph = (time, ja, units, extra) => Object.assign({ time, units, battles: [], battling: [], defeated: [], traitor: null }, ja, extra || {});
+
+  _replaceArr(phases, [
+    ph('3/17', { phase: '羽黒', label: '羽黒', title: '森長可、羽黒で敗れる',
+      text: '天正12年3月。信長の次男<span class="info-east">織田信雄</span>は徳川家康と手を結び、羽柴秀吉と戦うことになった。3月17日、秀吉方の<span class="info-west">森長可</span>が小牧山の近くまで進んだが、<span class="info-east">酒井忠次</span>らに打ち負かされ、<span class="info-highlight">犬山城へ退いた</span>。',
+      camera: { pos: [-10, 40, -24], look: [-28, 0, -56], label: 'CAM · 羽黒' } },
+      U({ mori: [-26, -58], sakai: [-30, -54] }),
+      { battles: [{ x: -28, z: -56 }], battling: ['sakai', 'mori'] }),
+    ph('3月末', { phase: '小牧山と楽田', label: '対陣', title: '小牧山と楽田、にらみ合いが続く',
+      text: '大坂から駆けつけた<span class="info-west">秀吉</span>は、小牧山の近くの楽田に本陣を置いた。<span class="info-east">家康</span>は信長がかつて築いた小牧山に土塁と堀をめぐらせて待ち構える。<span class="info-highlight">どちらも先に手を出さない</span>にらみ合いが続いた。',
+      camera: { pos: [-4, 56, -2], look: [-24, 0, -48], label: 'CAM · 小牧山' } },
+      U(Object.assign({}, KOMAKI, GAKU))),
+    ph('4/6', { phase: '三河中入り', label: '中入り', title: '「三河を突けば、家康は動く」——中入りの軍が出る',
+      text: '<span class="info-west">池田恒興</span>は、家康の本国・三河は手薄だから、そこを攻めて家康をあわてさせようと秀吉に持ちかけた。4月6日の夜、池田・森長可・堀秀政、そして総大将の<span class="info-west">羽柴秀次</span>の隊、あわせて2万ほどが<span class="info-highlight">ひそかに楽田を出た</span>。',
+      camera: { pos: [24, 46, -20], look: [0, 0, -40], label: 'CAM · 楽田' } },
+      U(Object.assign({}, KOMAKI, GAKU, { ikeda: [10, -36], mori: [6, -40], hori: [2, -44], hidetsugu: [-2, -48] }))),
+    ph('4/8', { phase: '家康、動く', label: '出陣', title: '家康、夜のうちに小牧山を出る',
+      text: '中入りの動きをつかんだ<span class="info-east">家康</span>は、4月8日の夜、信雄とともに小牧山を出て小幡城に入った。<span class="info-east">榊原康政</span>らの先陣は、白山林に陣を取る秀次の隊の<span class="info-highlight">背後に回りこむ</span>。',
+      camera: { pos: [-4, 46, 30], look: [-14, 0, -4], label: 'CAM · 小幡城' } },
+      U(Object.assign({}, HOME, OBATA, RAID8, { hideyoshi: [-8, -60] }))),
+    ph('04:30', { phase: '岩崎城', label: '岩崎城', title: '池田・森、岩崎城を攻め落とす',
+      text: '4月9日の未明、先を行く<span class="info-west">池田恒興</span>と<span class="info-west">森長可</span>は、行く手をふさぐ徳川方の岩崎城を攻めた。城を守る丹羽氏重は討たれ、<span class="info-highlight">岩崎城は落ちた</span>。',
+      camera: { pos: [52, 34, 70], look: [36, 0, 54], label: 'CAM · 岩崎城' } },
+      U(Object.assign({}, HOME, OBATA, RAID8, { hideyoshi: [-8, -60], ikeda: [34, 55], mori: [39, 56], sakakibara: [0, -2] })),
+      { battles: [{ x: 36, z: 57 }], battling: ['ikeda', 'mori'] }),
+    ph('05:00', { phase: '白山林', label: '白山林', title: '白山林の秀次、うしろから襲われる',
+      text: '白山林で休んでいた総大将<span class="info-west">羽柴秀次</span>の隊を、背後から<span class="info-east">榊原康政</span>らが襲った。備えのない秀次の隊は<span class="info-highlight">たちまち崩れ</span>、秀次は命からがら逃げのびた。',
+      camera: { pos: [22, 30, 20], look: [4, 0, 2], label: 'CAM · 白山林' } },
+      U(Object.assign({}, HOME, OBATA, RAID8, { hideyoshi: [-8, -60], ikeda: [34, 55], mori: [39, 56], sakakibara: [3, 2], hidetsugu: [7, 5] })),
+      { battles: [{ x: 5, z: 4 }], battling: ['sakakibara', 'hidetsugu'] }),
+    ph('07:00', { phase: '檜ケ根', label: '檜ケ根', title: '堀秀政、檜ケ根で追っ手を打ち破る',
+      text: '秀次を追って進んだ榊原らの隊を、檜ケ根に陣取った<span class="info-west">堀秀政</span>が待ち受けて<span class="info-highlight">打ち破った</span>。だがそのすきに、家康の本隊が堀の隊と、先を行く池田・森の隊のあいだに入りこんでいく。',
+      camera: { pos: [48, 32, 2], look: [30, 0, 16], label: 'CAM · 檜ケ根' } },
+      U(Object.assign({}, HOME, { ieyasu: [-2, 12], nobukatsu: [-6, 16], ii: [2, 14], sakakibara: [26, 14], hidetsugu: [4, -24], hori: [31, 17], ikeda: [36, 52], mori: [38, 50], hideyoshi: [-8, -60] })),
+      { battles: [{ x: 28, z: 15 }], battling: ['hori', 'sakakibara'] }),
+    ph('09:00', { phase: '富士ケ根', label: '富士ケ根', title: '金扇の馬印——家康、富士ケ根に陣取る',
+      text: '<span class="info-east">家康</span>は色金山から富士ケ根へ進み、陣を構えた。家康の金扇の馬印を見た<span class="info-west">堀秀政</span>は兵を引く。引き返してきた<span class="info-west">池田恒興</span>と<span class="info-west">森長可</span>は、<span class="info-highlight">取り残された</span>まま家康の本隊と向かい合うことになった。',
+      camera: { pos: [6, 36, 52], look: [24, 0, 34], label: 'CAM · 富士ケ根' } },
+      U(Object.assign({}, HOME, { ieyasu: [18, 30], ii: [22, 34], nobukatsu: [12, 24], sakakibara: [16, 18], hidetsugu: [4, -30], hori: [24, -2], ikeda: [33, 42], mori: [29, 42], hideyoshi: [-8, -60] }))),
+    ph('10:00', { phase: '仏ケ根', label: '仏ケ根', title: '井伊の赤備えと森長可、仏ケ根でぶつかる',
+      text: '<span class="info-east">井伊直政</span>の赤備えと<span class="info-west">森長可</span>の隊が仏ケ根でぶつかった。白い陣羽織で奮戦した長可は、鉄砲で<span class="info-highlight">眉間を撃ち抜かれて討ち死にした</span>。27歳だった。',
+      camera: { pos: [14, 26, 52], look: [27, 0, 38], label: 'CAM · 仏ケ根' } },
+      U(Object.assign({}, HOME, { ieyasu: [22, 34], ii: [26, 38], nobukatsu: [16, 28], sakakibara: [18, 22], hidetsugu: [4, -30], hori: [24, -2], ikeda: [32, 41], mori: [28, 39], hideyoshi: [-8, -60] })),
+      { battles: [{ x: 27, z: 38 }, { x: 31, z: 40 }], battling: ['ii', 'mori', 'ieyasu', 'ikeda'], defeated: ['mori'] }),
+    ph('11:00', { phase: '池田恒興の最期', label: '池田', title: '池田恒興も討たれ、中入りの軍は崩れる',
+      text: '森隊が崩れると、<span class="info-west">池田恒興</span>とその子の元助も討ち死にした。<span class="info-highlight">中入りの軍は総崩れ</span>になる。家康の大勝だった。',
+      camera: { pos: [16, 30, 56], look: [30, 0, 40], label: 'CAM · 長久手' } },
+      U(Object.assign({}, HOME, { ieyasu: [26, 36], ii: [30, 40], nobukatsu: [18, 28], sakakibara: [20, 24], hidetsugu: [4, -30], hori: [24, -4], ikeda: [33, 42], mori: [28, 39], hideyoshi: [-8, -60] })),
+      { battles: [{ x: 32, z: 41 }], battling: ['ii', 'ikeda'], defeated: ['mori', 'ikeda'] }),
+    ph('13:00', { phase: '秀吉、駆けつける', label: '秀吉', title: '秀吉が駆けつけたとき、家康はもういない',
+      text: '知らせを聞いた<span class="info-west">秀吉</span>は、昼ごろ大軍を率いて楽田を出た。だが<span class="info-east">家康</span>と信雄は小幡城を経て、<span class="info-highlight">夜8時ごろには小牧山へ戻っていた</span>。秀吉もむなしく楽田へ引き返す。',
+      camera: { pos: [-4, 52, 30], look: [-16, 0, -10], label: 'CAM · 竜泉寺' } },
+      U(Object.assign({}, HOME, { ieyasu: [-30, 2], nobukatsu: [-34, 6], ii: [-26, 6], sakakibara: [-22, 0], hidetsugu: [0, -40], hori: [6, -36], ikeda: [33, 42], mori: [28, 39], hideyoshi: [-16, -10] })),
+      { defeated: ['mori', 'ikeda'] }),
+    ph('11月', { phase: 'その後', label: 'その後', title: '戦に勝った家康、話し合いで負ける',
+      text: 'そのあともにらみ合いが続いたが、11月、<span class="info-east">信雄</span>が家康に相談せずに秀吉と和睦してしまう。戦う理由を失った家康は兵を引いた。家康は戦では勝ったが、<span class="info-highlight">政治では秀吉が勝った</span>のだ。2年後、家康は秀吉に従うことになる。',
+      camera: { pos: [-4, 64, 24], look: [-20, 0, -30], label: 'CAM · 尾張' } },
+      U(Object.assign({}, KOMAKI, GAKU, { ikeda: [33, 42], mori: [28, 39] })),
+      { defeated: ['mori', 'ikeda'] }),
+  ]);
+
+  _replaceArr(EN_PHASES, [
+    { phase: 'HAGURO', label: 'Haguro', cam: 'CAM · HAGURO',
+      title: 'Mori Nagayoshi is beaten at Haguro',
+      text: `The 3rd month of 1584. Nobunaga's second son <span class="info-east">Oda Nobukatsu</span> has allied with Tokugawa Ieyasu to fight Hashiba Hideyoshi. On the 17th, Hideyoshi's general <span class="info-west">Mori Nagayoshi</span> pushes close to Mount Komaki but is beaten by <span class="info-east">Sakai Tadatsugu</span> and others and <span class="info-highlight">falls back to Inuyama Castle</span>.` },
+    { phase: 'KOMAKI AND GAKUDEN', label: 'Standoff', cam: 'CAM · MOUNT KOMAKI',
+      title: 'Komaki and Gakuden: a long standoff',
+      text: `<span class="info-west">Hideyoshi</span> hurries from Osaka and sets up headquarters at Gakuden, near Mount Komaki. <span class="info-east">Ieyasu</span> waits on Mount Komaki — the hill Nobunaga once fortified — ringed with new earthworks and moats. <span class="info-highlight">Neither side wants to strike first</span>.` },
+    { phase: 'THE RAID ON MIKAWA', label: 'Raid', cam: 'CAM · GAKUDEN',
+      title: '"Hit Mikawa, and Ieyasu will have to move" — the raiders set out',
+      text: `<span class="info-west">Ikeda Tsuneoki</span> proposes striking Ieyasu's home province of Mikawa, left thinly guarded, to throw him off balance. On the night of the 6th of the 4th month, Ikeda, Mori Nagayoshi, Hori Hidemasa and the nominal commander <span class="info-west">Hashiba Hidetsugu</span> — about 20,000 men — <span class="info-highlight">slip out of Gakuden</span>.` },
+    { phase: 'IEYASU MOVES', label: 'Sortie', cam: 'CAM · OBATA CASTLE',
+      title: 'Ieyasu leaves Mount Komaki by night',
+      text: `Learning of the raid, <span class="info-east">Ieyasu</span> leaves Mount Komaki with Nobukatsu on the night of the 8th and enters Obata Castle. His vanguard under <span class="info-east">Sakakibara Yasumasa</span> <span class="info-highlight">circles behind</span> Hidetsugu's force, camped at Hakusanbayashi.` },
+    { phase: 'IWASAKI CASTLE', label: 'Iwasaki', cam: 'CAM · IWASAKI CASTLE',
+      title: 'Ikeda and Mori take Iwasaki Castle',
+      text: `Before dawn on the 9th, <span class="info-west">Ikeda Tsuneoki</span> and <span class="info-west">Mori Nagayoshi</span>, leading the raid, attack the Tokugawa-held Iwasaki Castle in their path. Its commander, Niwa Ujishige, is killed and <span class="info-highlight">the castle falls</span>.` },
+    { phase: 'HAKUSANBAYASHI', label: 'Hakusan', cam: 'CAM · HAKUSANBAYASHI',
+      title: "Hidetsugu's force is hit from behind at Hakusanbayashi",
+      text: `<span class="info-east">Sakakibara Yasumasa</span> and others fall on <span class="info-west">Hashiba Hidetsugu</span>'s resting force at Hakusanbayashi from behind. Caught unprepared, Hidetsugu's men <span class="info-highlight">collapse at once</span>, and Hidetsugu barely escapes with his life.` },
+    { phase: 'HINOKIGANE', label: 'Hinokigane', cam: 'CAM · HINOKIGANE',
+      title: 'Hori Hidemasa beats off the pursuers at Hinokigane',
+      text: `As Sakakibara's men chase after Hidetsugu, <span class="info-west">Hori Hidemasa</span> is waiting at Hinokigane and <span class="info-highlight">beats them back</span>. But meanwhile, Ieyasu's main army slips in between Hori and the Ikeda and Mori forces up ahead.` },
+    { phase: 'FUJIGANE', label: 'Fujigane', cam: 'CAM · FUJIGANE',
+      title: "The golden fan — Ieyasu takes position at Fujigane",
+      text: `<span class="info-east">Ieyasu</span> advances from Irokaneyama to Fujigane and deploys. Seeing Ieyasu's golden-fan standard, <span class="info-west">Hori Hidemasa</span> pulls back. Turning around, <span class="info-west">Ikeda Tsuneoki</span> and <span class="info-west">Mori Nagayoshi</span> find themselves <span class="info-highlight">cut off</span>, face to face with Ieyasu's main army.` },
+    { phase: 'HOTOKEGANE', label: 'Hotokegane', cam: 'CAM · HOTOKEGANE',
+      title: "Ii's red army meets Mori Nagayoshi at Hotokegane",
+      text: `<span class="info-east">Ii Naomasa</span>'s red-armored troops clash with <span class="info-west">Mori Nagayoshi</span>'s men at Hotokegane. Fighting in a white surcoat, Nagayoshi is <span class="info-highlight">shot between the eyes and killed</span>. He was 27.` },
+    { phase: 'THE END OF IKEDA', label: 'Ikeda', cam: 'CAM · NAGAKUTE',
+      title: 'Ikeda Tsuneoki falls too, and the raid collapses',
+      text: `With the Mori force broken, <span class="info-west">Ikeda Tsuneoki</span> and his son Motosuke are killed as well. <span class="info-highlight">The raiding army is routed</span> — a great victory for Ieyasu.` },
+    { phase: 'HIDEYOSHI ARRIVES', label: 'Hideyoshi', cam: 'CAM · RYŪSENJI',
+      title: 'By the time Hideyoshi arrives, Ieyasu is gone',
+      text: `Hearing the news, <span class="info-west">Hideyoshi</span> leaves Gakuden around midday with his main army. But <span class="info-east">Ieyasu</span> and Nobukatsu have already gone by way of Obata Castle, and are <span class="info-highlight">back on Mount Komaki by about 8 p.m.</span> Hideyoshi returns to Gakuden empty-handed.` },
+    { phase: 'AFTERMATH', label: 'Aftermath', cam: 'CAM · OWARI',
+      title: 'Ieyasu wins the battle but loses the peace',
+      text: `The standoff drags on until the 11th month, when <span class="info-east">Nobukatsu</span> makes peace with Hideyoshi without consulting Ieyasu. With no cause left to fight for, Ieyasu withdraws. He won on the battlefield, but <span class="info-highlight">Hideyoshi won the politics</span>. Two years later, Ieyasu submits to Hideyoshi.` },
+  ]);
+
+  const E = 'east', W = 'west';
+  const at = (from, to, side) => ({ from, to, side, style: 'attack' });
+  const mvp = (from, to, side) => ({ from, to, side, style: 'move' });
+  _replaceArr(PHASE_ARROWS, [
+    [ at('sakai', 'mori', E), mvp([-26, -58], [-18, -74], W) ],
+    [ mvp([-10, -82], [-8, -62], W) ],
+    [ mvp([-4, -50], [6, -10], W), mvp([10, -36], [34, 40], W) ],
+    [ mvp([-42, -34], [-30, 0], E), mvp([-16, -4], [0, 0], E) ],
+    [ at('ikeda', 'mori', W), mvp([0, -2], [4, 2], E) ],
+    [ at('sakakibara', 'hidetsugu', E), mvp([6, 4], [4, -20], W) ],
+    [ at('hori', 'sakakibara', W), mvp([-2, 12], [14, 24], E) ],
+    [ mvp([12, 22], [18, 30], E), mvp([36, 52], [32, 42], W), mvp([30, 16], [24, -2], W) ],
+    [ at('ii', 'mori', E), at('ieyasu', 'ikeda', E) ],
+    [ at('ii', 'ikeda', E) ],
+    [ mvp([-8, -58], [-16, -12], W), mvp([24, 34], [-28, 2], E) ],
+    [],
+  ]);
+  _replaceArr(CINE, [
+    { focus: ['sakai', 'mori'], blend: 0.6, orbit: 0.02, dolly: 0.06 },
+    { orbit: -0.015, dolly: 0.03 },
+    { focus: ['ikeda', 'hidetsugu'], blend: 0.5, orbit: 0.02, dolly: 0.05 },
+    { focus: ['ieyasu'], blend: 0.6, orbit: -0.02, dolly: 0.06 },
+    { focus: ['ikeda', 'mori'], blend: 0.7, orbit: 0.02, dolly: 0.08 },
+    { focus: ['sakakibara', 'hidetsugu'], blend: 0.85, orbit: 0.025, dolly: 0.12 },
+    { focus: ['hori', 'sakakibara'], blend: 0.7, orbit: -0.02, dolly: 0.08 },
+    { focus: ['ieyasu', 'ikeda'], blend: 0.5, orbit: 0.02, dolly: 0.06 },
+    { focus: ['ii', 'mori'], blend: 0.9, orbit: 0.025, dolly: 0.12 },
+    { focus: ['ikeda', 'ii'], blend: 0.7, orbit: -0.02, dolly: 0.08 },
+    { focus: ['hideyoshi'], blend: 0.5, orbit: 0.02, dolly: 0.05 },
+    { orbit: 0.02, dolly: -0.04 },
+  ]);
+  _replaceObj(CINE_MOMENTS, {
+    2: { ja: '三河中入り', en: 'THE RAID', subJa: '2万の軍が楽田を出る', subEn: '20,000 men leave Gakuden', shake: 0.2 },
+    5: { ja: '白山林', en: 'HAKUSANBAYASHI', subJa: '秀次、崩れる', subEn: 'Hidetsugu breaks', shake: 0.6 },
+    8: { ja: '仏ケ根の激戦', en: 'HOTOKEGANE', subJa: '森長可、散る', subEn: 'Mori Nagayoshi falls', shake: 0.9, accent: 'gold' },
+    11: { ja: '戦に勝ち、政治に負ける', en: 'WON THE BATTLE, LOST THE PEACE', subJa: '信雄の単独講和', subEn: "Nobukatsu's separate peace", shake: 0 },
+  });
+  _replaceArr(MOMENTUM, [56, 50, 42, 50, 44, 60, 52, 62, 74, 84, 80, 40]);
+  _replaceArr(PHASE_ATMO, ['noon', 'after', 'late', 'late', 'morning', 'morning', 'morning', 'morning', 'noon', 'noon', 'after', 'noon']);
+  _replaceArr(PLACES, [
+    { x: -42, z: -46, ja: '小牧山', en: 'Mount Komaki', lift: 6 },
+    { x: -8, z: -68, ja: '楽田', en: 'Gakuden', lift: 3 },
+    { x: -16, z: -90, ja: '犬山城', en: 'Inuyama Castle', lift: 3, minor: true },
+    { x: -30, z: -4, ja: '小幡城', en: 'Obata Castle', lift: 2.5, minor: true },
+    { x: 6, z: -2, ja: '白山林', en: 'Hakusanbayashi', lift: 2 },
+    { x: 34, z: 10, ja: '檜ケ根', en: 'Hinokigane', lift: 2.5, minor: true },
+    { x: 14, z: 26, ja: '富士ケ根', en: 'Fujigane', lift: 3, minor: true },
+    { x: 28, z: 46, ja: '長久手', en: 'Nagakute', lift: 3 },
+    { x: 36, z: 66, ja: '岩崎城', en: 'Iwasaki Castle', lift: 3 },
+  ]);
+
+  const g = (o) => o;
+  _replaceObj(generalsData, {
+    ieyasu: g({ name: '徳川家康', yomi: 'TOKUGAWA IEYASU', faction: 'east', factionLabel: '徳川・織田信雄軍', force: '約1万6千(家康・信雄)', troops: 6500, base: '小牧山', birth: '1543', koku: '三河など5か国',
+      bio: '三河・遠江・駿河などを治める大名。信長の同盟者だった。', episode: '長久手では大勝したが、のちに秀吉に従い、秀吉の死後に天下を取る。' }),
+    nobukatsu: g({ name: '織田信雄', yomi: 'ODA NOBUKATSU', faction: 'east', factionLabel: '織田軍', force: '約3千', troops: 3000, base: '小牧山', birth: '1558', koku: '尾張・伊勢', bio: '信長の次男。秀吉が織田家を乗っ取るのをおそれ、家康をたよった。', episode: '11月、家康に相談せずに秀吉と和睦した。' }),
+    sakai: g({ name: '酒井忠次', yomi: 'SAKAI TADATSUGU', faction: 'east', factionLabel: '徳川軍', force: '—', troops: 2000, base: '小牧山', birth: '1527', koku: '三河', bio: '徳川四天王の筆頭。家康がまだ幼いころから仕えた。', episode: '羽黒で森長可を破った。長久手の日は小牧山の守りについた。' }),
+    honda: g({ name: '本多忠勝', yomi: 'HONDA TADAKATSU', faction: 'east', factionLabel: '徳川軍', force: '—', troops: 1500, base: '小牧山', birth: '1548', koku: '三河', bio: '徳川四天王の一人。生涯の戦いで一度も傷を負わなかったと伝わる猛将。', episode: '長久手の日は、小牧山の守りについていた。' }),
+    sakakibara: g({ name: '榊原康政', yomi: 'SAKAKIBARA YASUMASA', faction: 'east', factionLabel: '徳川軍 先陣', force: '約4千5百(水野らと)', troops: 4500, base: '小牧山', birth: '1548', koku: '三河', bio: '徳川四天王の一人。小牧山の陣城を短い日数で改修したと伝わる。', episode: '白山林で秀次の隊を背後から襲い、打ち崩した。' }),
+    ii: g({ name: '井伊直政', yomi: 'II NAOMASA', faction: 'east', factionLabel: '徳川軍 先鋒', force: '—', troops: 3000, base: '小牧山', birth: '1561', koku: '遠江', bio: '徳川四天王の一人。兵の鎧を赤でそろえた「赤備え」で知られる。', episode: '長久手では先鋒として森長可・池田恒興の隊とぶつかった。' }),
+    hideyoshi: g({ name: '羽柴秀吉', yomi: 'HASHIBA HIDEYOSHI', faction: 'west', factionLabel: '羽柴軍 総大将', force: '約10万(諸説)', troops: 8000, base: '楽田', birth: '1537', koku: '—', bio: '信長の家臣から出世し、賤ヶ岳で柴田勝家を破って織田家の中で一番の力を持った。', episode: '戦では長久手で敗れたが、信雄と和睦して家康の戦う理由を失わせた。' }),
+    hidetsugu: g({ name: '羽柴秀次', yomi: 'HASHIBA HIDETSUGU', faction: 'west', factionLabel: '中入り軍 総大将', force: '約8千', troops: 8000, base: '白山林', birth: '1568', koku: '—', bio: '秀吉の甥。このころは三好信吉と名のっていた。', episode: '白山林で奇襲を受けて大敗し、命からがら逃げた。' }),
+    ikeda: g({ name: '池田恒興', yomi: 'IKEDA TSUNEOKI', faction: 'west', factionLabel: '中入り軍 第一隊', force: '約6千(元助と)', troops: 6000, base: '犬山城', birth: '1536', koku: '美濃', bio: '信長の乳兄弟。山崎の戦いでも秀吉とともに戦った。', episode: '三河中入りを持ちかけたとされる。長久手で子の元助とともに討ち死にした。' }),
+    mori: g({ name: '森長可', yomi: 'MORI NAGAYOSHI', faction: 'west', factionLabel: '中入り軍 第二隊', force: '約3千', troops: 3000, base: '犬山城', birth: '1558', koku: '美濃', bio: '池田恒興の娘婿。「鬼武蔵」と呼ばれた猛将。本能寺で信長と死んだ森蘭丸の兄。', episode: '白い陣羽織を着て出陣し、仏ケ根で鉄砲に撃たれて討ち死にした。' }),
+    hori: g({ name: '堀秀政', yomi: 'HORI HIDEMASA', faction: 'west', factionLabel: '中入り軍 第三隊', force: '約3千', troops: 3000, base: '檜ケ根', birth: '1553', koku: '近江', bio: '信長に重く用いられ、「名人久太郎」と呼ばれた。', episode: '檜ケ根で追っ手を打ち破り、家康の馬印を見ると兵を引いて生きのびた。' }),
+  });
+  _replaceObj(EN_GEN, {
+    ieyasu: { name: 'Tokugawa Ieyasu', yomi: '徳川家康', factionLabel: 'TOKUGAWA · ODA NOBUKATSU', force: 'About 16,000 (with Nobukatsu)', base: 'Mount Komaki', birth: '1543', koku: 'Mikawa and four more provinces',
+      bio: "Lord of Mikawa, Tōtōmi, Suruga and more, and Nobunaga's old ally.", episode: 'He won big at Nagakute, but later submitted to Hideyoshi — and took power after Hideyoshi died.' },
+    nobukatsu: { name: 'Oda Nobukatsu', yomi: '織田信雄', factionLabel: 'ODA', force: 'About 3,000', base: 'Mount Komaki', birth: '1558', koku: 'Owari and Ise', bio: "Nobunaga's second son, who turned to Ieyasu fearing Hideyoshi would take over the Oda house.", episode: 'In the 11th month he made peace with Hideyoshi without consulting Ieyasu.' },
+    sakai: { name: 'Sakai Tadatsugu', yomi: '酒井忠次', factionLabel: 'TOKUGAWA', force: '—', base: 'Mount Komaki', birth: '1527', koku: 'Mikawa', bio: "First of the Tokugawa \"Four Heavenly Kings,\" who had served Ieyasu since his childhood.", episode: 'He beat Mori Nagayoshi at Haguro and guarded Mount Komaki on the day of Nagakute.' },
+    honda: { name: 'Honda Tadakatsu', yomi: '本多忠勝', factionLabel: 'TOKUGAWA', force: '—', base: 'Mount Komaki', birth: '1548', koku: 'Mikawa', bio: 'One of the Four Heavenly Kings, said never to have been wounded in battle.', episode: 'On the day of Nagakute he was guarding Mount Komaki.' },
+    sakakibara: { name: 'Sakakibara Yasumasa', yomi: '榊原康政', factionLabel: 'TOKUGAWA · VANGUARD', force: 'About 4,500 (with Mizuno and others)', base: 'Mount Komaki', birth: '1548', koku: 'Mikawa', bio: 'One of the Four Heavenly Kings, said to have rebuilt the Komaki fortifications in just a few days.', episode: "He hit Hidetsugu's force from behind at Hakusanbayashi and smashed it." },
+    ii: { name: 'Ii Naomasa', yomi: '井伊直政', factionLabel: 'TOKUGAWA · VANGUARD', force: '—', base: 'Mount Komaki', birth: '1561', koku: 'Tōtōmi', bio: 'One of the Four Heavenly Kings, famous for his "red army" in matching red armor.', episode: 'He led the vanguard against Mori Nagayoshi and Ikeda Tsuneoki at Nagakute.' },
+    hideyoshi: { name: 'Hashiba Hideyoshi', yomi: '羽柴秀吉', factionLabel: 'HASHIBA · COMMANDER', force: 'About 100,000 (accounts vary)', base: 'Gakuden', birth: '1537', koku: '—', bio: "Risen from Nobunaga's ranks, he had beaten Shibata Katsuie at Shizugatake to become the Oda clan's strongest man.", episode: "Beaten at Nagakute, he made peace with Nobukatsu and took away Ieyasu's reason to fight." },
+    hidetsugu: { name: 'Hashiba Hidetsugu', yomi: '羽柴秀次', factionLabel: 'RAIDING ARMY · COMMANDER', force: 'About 8,000', base: 'Hakusanbayashi', birth: '1568', koku: '—', bio: "Hideyoshi's nephew, then going by the name Miyoshi Nobuyoshi.", episode: 'Surprised at Hakusanbayashi, he was badly beaten and barely escaped.' },
+    ikeda: { name: 'Ikeda Tsuneoki', yomi: '池田恒興', factionLabel: 'RAIDING ARMY · 1ST DIVISION', force: 'About 6,000 (with Motosuke)', base: 'Inuyama Castle', birth: '1536', koku: 'Mino', bio: "Nobunaga's foster brother, who had fought beside Hideyoshi at Yamazaki.", episode: 'Said to have proposed the raid on Mikawa, he was killed at Nagakute with his son Motosuke.' },
+    mori: { name: 'Mori Nagayoshi', yomi: '森長可', factionLabel: 'RAIDING ARMY · 2ND DIVISION', force: 'About 3,000', base: 'Inuyama Castle', birth: '1558', koku: 'Mino', bio: 'Ikeda\'s son-in-law, a ferocious fighter nicknamed "Demon Musashi" — and elder brother of Mori Ranmaru, who died with Nobunaga at Honnō-ji.', episode: 'Riding out in a white surcoat, he was shot dead at Hotokegane.' },
+    hori: { name: 'Hori Hidemasa', yomi: '堀秀政', factionLabel: 'RAIDING ARMY · 3RD DIVISION', force: 'About 3,000', base: 'Hinokigane', birth: '1553', koku: 'Ōmi', bio: 'A trusted officer of Nobunaga, nicknamed "the master."', episode: "He beat off his pursuers at Hinokigane, then pulled back when he saw Ieyasu's standard — and survived." },
+  });
+  _replaceObj(LBL_EN, {
+    ieyasu: 'Tokugawa Ieyasu', nobukatsu: 'Oda Nobukatsu', sakai: 'Sakai', honda: 'Honda', sakakibara: 'Sakakibara', ii: 'Ii Naomasa',
+    hideyoshi: 'Hashiba Hideyoshi', hidetsugu: 'Hidetsugu', ikeda: 'Ikeda', mori: 'Mori', hori: 'Hori',
+  });
+  kamonImages.hideyoshi = "data:image/png;base64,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";
+  kamonImages.nobukatsu = "data:image/png;base64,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";
+}
+
 // 史実の表を保存しておく(切り替えで元に戻せるように)
 const BASE_TABLES = {
   phases: phases.slice(),
@@ -19851,6 +20208,277 @@ if (IS_HAKO) {
   });
 }
 
+// ---------- 小牧・長久手の戦い: 決断モード ----------
+function komaEndingId(c) {
+  if (c[3] === 'stay') return c[10] === 'storm' ? 'E4' : 'E3';
+  return c[10] === 'storm' ? 'E2' : 'E1';
+}
+let KOMA_SEG = null;
+function komaBuildSegments(c, put) {
+  if (!KOMA_SEG) return;
+  if (c[3] === 'stay') {
+    put(KOMA_SEG.stay);
+    put(c[10] === 'storm' ? KOMA_SEG.stayStorm : KOMA_SEG.stayRush);
+    return;
+  }
+  if (c[10] === 'storm') put(KOMA_SEG.goStorm);
+}
+
+if (IS_KOMA) {
+  Object.assign(BX, { endingId: komaEndingId, segments: komaBuildSegments });
+  const E = 'east', W = 'west';
+  const at = (from, to, side) => ({ from, to, side, style: 'attack' });
+  const mvp = (from, to, side) => ({ from, to, side, style: 'move' });
+  const KOMAKI = { ieyasu: [-42, -36], nobukatsu: [-48, -32], sakai: [-36, -44], honda: [-48, -40], sakakibara: [-36, -30], ii: [-38, -42] };
+  const keep = (i, o) => altPhase(i, Object.assign({
+    ja: { phase: phases[i].phase, label: phases[i].label, cam: phases[i].camera.label, title: phases[i].title, text: phases[i].text },
+    en: Object.assign({}, EN_PHASES[i]),
+    cam: { pos: phases[i].camera.pos, look: phases[i].camera.look },
+    units: Object.assign({}, KOMAKI),
+    battles: phases[i].battles, battling: phases[i].battling, defeated: phases[i].defeated,
+    arrows: PHASE_ARROWS[i].filter(a => !(a.from === 'sakakibara' || a.to === 'sakakibara')),
+    cine: CINE[i], moment: CINE_MOMENTS[i] || null, mom: MOMENTUM[i],
+  }, o || {}));
+  const RAIDOK = (o) => Object.assign({}, KOMAKI, { hideyoshi: [-8, -60] }, o);   // 家康が動かないときの位置
+
+  KOMA_SEG = {
+    // ---------- 決断1: 家康、小牧山を動かない ----------
+    stay: {
+      3: altPhase(3, {
+        ja: { phase: '家康、動かず', label: '動かず', cam: 'CAM · 小牧山',
+          title: '家康、小牧山を動かず、岡崎へ急使を送る',
+          text: '<span class="info-east">家康</span>は「小牧山を出れば、秀吉の本隊に追われる」と考え、陣を動かさなかった。岡崎へは<span class="info-highlight">守りを固めよと急使を送る</span>。中入りの軍は何にもさえぎられずに南へ進む。' },
+        en: { phase: 'IEYASU HOLDS', label: 'Hold', cam: 'CAM · MOUNT KOMAKI',
+          title: 'Ieyasu stays on Mount Komaki and sends riders to Okazaki',
+          text: `Fearing that leaving Komaki would bring Hideyoshi's main army down on him, <span class="info-east">Ieyasu</span> stays put and <span class="info-highlight">sends riders to warn Okazaki</span>. Nothing stands in the raiders' way as they march south.` },
+        cam: { pos: [-14, 50, 10], look: [-20, 0, -26] },
+        units: RAIDOK({ hidetsugu: [6, 4], hori: [30, 16], mori: [32, 44], ikeda: [38, 50] }),
+        arrows: [mvp([-4, -40], [6, 2], W), mvp([30, 16], [36, 46], W)],
+        cine: { focus: ['ieyasu'], blend: 0.6, orbit: 0.02, dolly: 0.06 },
+        moment: { ja: '動かず', en: 'HOLDING FIRM', subJa: '小牧山を守る', subEn: 'Guarding Mount Komaki', shake: 0.2, accent: 'gold' },
+        mom: 40,
+      }),
+      4: keep(4, { units: RAIDOK({ hidetsugu: [6, 4], hori: [30, 16], ikeda: [34, 55], mori: [39, 56] }) }),
+      5: altPhase(5, {
+        ja: { phase: '白山林', label: '白山林', cam: 'CAM · 白山林',
+          title: '白山林の秀次、何ごともなく進む',
+          text: '背後を襲う者はいない。白山林で休んだ<span class="info-west">羽柴秀次</span>の隊は、<span class="info-highlight">隊をととのえて南へ進んだ</span>。' },
+        en: { phase: 'HAKUSANBAYASHI', label: 'Hakusan', cam: 'CAM · HAKUSANBAYASHI',
+          title: "Hidetsugu's force moves on untouched",
+          text: `No one strikes from behind. After resting at Hakusanbayashi, <span class="info-west">Hashiba Hidetsugu</span>'s force <span class="info-highlight">forms up and marches south</span>.` },
+        cam: { pos: [26, 34, 24], look: [12, 0, 10] },
+        units: RAIDOK({ hidetsugu: [14, 14], hori: [34, 26], ikeda: [40, 60], mori: [44, 58] }),
+        arrows: [mvp([6, 4], [16, 16], W)],
+        cine: { focus: ['hidetsugu'], blend: 0.5, orbit: 0.02, dolly: 0.05 },
+        moment: null,
+        mom: 36,
+      }),
+      6: altPhase(6, {
+        ja: { phase: '三河へ', label: '三河へ', cam: 'CAM · 尾張と三河の境',
+          title: '中入りの軍、三河の境を越える',
+          text: '岩崎城を落とした<span class="info-west">池田恒興</span>と<span class="info-west">森長可</span>は、そのまま<span class="info-highlight">三河の境を越えた</span>。そのうしろから堀・秀次の隊も続く。' },
+        en: { phase: 'INTO MIKAWA', label: 'Mikawa', cam: 'CAM · OWARI–MIKAWA BORDER',
+          title: 'The raiders cross into Mikawa',
+          text: `Having taken Iwasaki Castle, <span class="info-west">Ikeda Tsuneoki</span> and <span class="info-west">Mori Nagayoshi</span> <span class="info-highlight">cross into Mikawa</span>, with Hori and Hidetsugu close behind.` },
+        cam: { pos: [40, 40, 40], look: [54, 0, 60] },
+        units: RAIDOK({ hidetsugu: [30, 40], hori: [44, 50], ikeda: [58, 68], mori: [54, 66] }),
+        arrows: [mvp([40, 58], [60, 70], W), mvp([34, 26], [44, 48], W)],
+        cine: { focus: ['ikeda', 'mori'], blend: 0.6, orbit: 0.02, dolly: 0.06 },
+        moment: null,
+        mom: 32,
+      }),
+      7: altPhase(7, {
+        ja: { phase: '岡崎へ', label: '岡崎へ', cam: 'CAM · 三河',
+          title: '池田・森、岡崎をめざす',
+          text: '中入りの軍は<span class="info-highlight">岡崎城をめざして進んでいく</span>。岡崎に残っているのは、留守を守るわずかな兵だけだ。' },
+        en: { phase: 'TOWARD OKAZAKI', label: 'Okazaki', cam: 'CAM · MIKAWA',
+          title: 'Ikeda and Mori head for Okazaki',
+          text: `The raiders <span class="info-highlight">march on Okazaki Castle</span>, guarded by only a small garrison.` },
+        cam: { pos: [44, 44, 46], look: [62, 0, 66] },
+        units: RAIDOK({ hidetsugu: [44, 52], hori: [56, 62], ikeda: [70, 74], mori: [66, 72] }),
+        arrows: [mvp([58, 68], [72, 76], W)],
+        cine: { focus: ['ikeda'], blend: 0.5, orbit: -0.02, dolly: 0.05 },
+        moment: null,
+        mom: 28,
+      }),
+      8: altPhase(8, {
+        ja: { phase: '岡崎からの急使', label: '急使', cam: 'CAM · 小牧山',
+          title: '「岡崎が危ない」——小牧山に急使が駆けこむ',
+          text: '岡崎の留守居から、敵が近づいているという<span class="info-highlight">急使が次々に小牧山へ駆けこんだ</span>。家臣たちは「すぐに岡崎へ戻るべきだ」と言う。' },
+        en: { phase: 'WORD FROM OKAZAKI', label: 'Riders', cam: 'CAM · MOUNT KOMAKI',
+          title: '"Okazaki is in danger" — riders reach Mount Komaki',
+          text: `<span class="info-highlight">Rider after rider arrives at Mount Komaki</span> from the Okazaki garrison: the enemy is coming. Ieyasu's retainers urge him to hurry home.` },
+        cam: { pos: [-20, 40, -10], look: [-40, 0, -36] },
+        units: RAIDOK({ hidetsugu: [44, 52], hori: [56, 62], ikeda: [72, 76], mori: [68, 74] }),
+        arrows: [],
+        cine: { focus: ['ieyasu', 'sakai'], blend: 0.6, orbit: 0.02, dolly: 0.06 },
+        moment: null,
+        mom: 26,
+      }),
+      9: altPhase(9, {
+        ja: { phase: '動けない家康', label: '板ばさみ', cam: 'CAM · 小牧山と楽田',
+          title: '家康、板ばさみになる',
+          text: '小牧山を出れば楽田の秀吉が追ってくる。残れば三河を失う。<span class="info-east">家康</span>は<span class="info-highlight">板ばさみ</span>になった。楽田では、<span class="info-west">秀吉</span>が次の一手を考えている。' },
+        en: { phase: 'TRAPPED', label: 'Trapped', cam: 'CAM · KOMAKI AND GAKUDEN',
+          title: 'Ieyasu is caught in a vise',
+          text: `Leave Komaki, and Hideyoshi will come after him from Gakuden. Stay, and he loses Mikawa. <span class="info-east">Ieyasu</span> is <span class="info-highlight">caught in a vise</span>. At Gakuden, <span class="info-west">Hideyoshi</span> weighs his next move.` },
+        cam: { pos: [-4, 56, -2], look: [-24, 0, -48] },
+        units: RAIDOK({ hidetsugu: [44, 52], hori: [56, 62], ikeda: [72, 76], mori: [68, 74] }),
+        arrows: [],
+        cine: { focus: ['hideyoshi', 'ieyasu'], blend: 0.4, orbit: 0.02, dolly: 0.04 },
+        moment: null,
+        mom: 24,
+      }),
+    },
+    // ---------- 家康が動かない + 秀吉、三河へ大軍 ----------
+    stayRush: {
+      10: altPhase(10, {
+        ja: { phase: '秀吉、三河へ', label: '三河へ', cam: 'CAM · 尾張',
+          title: '秀吉の本隊も、三河をめざす',
+          text: '<span class="info-west">秀吉</span>は楽田に少しの兵を残し、<span class="info-highlight">本隊を率いて三河へ向かった</span>。こうなっては家康も小牧山にとどまれない。' },
+        en: { phase: 'HIDEYOSHI MARCHES ON MIKAWA', label: 'Mikawa', cam: 'CAM · OWARI',
+          title: "Hideyoshi's main army heads for Mikawa too",
+          text: `Leaving a small force at Gakuden, <span class="info-west">Hideyoshi</span> <span class="info-highlight">leads his main army toward Mikawa</span>. Now Ieyasu can't stay on Mount Komaki either.` },
+        cam: { pos: [10, 64, 30], look: [10, 0, 0] },
+        units: { hideyoshi: [20, 10], hidetsugu: [50, 58], hori: [58, 64], ikeda: [72, 76], mori: [68, 74], ieyasu: [-14, 6], nobukatsu: [-48, -32], ii: [-10, 10], sakakibara: [-18, 4], sakai: [-36, -44], honda: [-20, 0] },
+        arrows: [mvp([-8, -58], [18, 8], W), mvp([-42, -34], [-14, 4], E)],
+        cine: { focus: ['hideyoshi'], blend: 0.5, orbit: 0.02, dolly: 0.05 },
+        moment: null,
+        mom: 22,
+      }),
+      11: altPhase(11, {
+        ja: { phase: 'その後', label: 'その後', cam: 'CAM · 三河',
+          title: '岡崎、危うし',
+          text: '家康は小牧山を捨てて三河へ駆け戻り、岡崎を守るのがやっとだった。尾張は秀吉の手に落ち、取り残された<span class="info-east">信雄</span>は<span class="info-highlight">すぐに秀吉に降った</span>。家康の立場は、史実よりずっと苦しくなっただろう。' },
+        en: { phase: 'WHAT CAME AFTER', label: 'After', cam: 'CAM · MIKAWA',
+          title: 'Okazaki in Danger',
+          text: `Ieyasu abandons Mount Komaki and races back to Mikawa, barely saving Okazaki. Owari falls to Hideyoshi, and the stranded <span class="info-east">Nobukatsu</span> <span class="info-highlight">quickly surrenders</span>. Ieyasu would have been in a far weaker position than in real history.` },
+        cam: { pos: [30, 60, 70], look: [40, 0, 40] },
+        units: { hideyoshi: [36, 40], hidetsugu: [52, 60], hori: [58, 64], ikeda: [70, 70], mori: [66, 70], ieyasu: [60, 76], nobukatsu: [-48, -32], ii: [64, 76], sakakibara: [56, 78], sakai: [52, 78], honda: [68, 78] },
+        arrows: [],
+        moment: { ja: '岡崎、危うし', en: 'OKAZAKI IN DANGER', subJa: '尾張は秀吉の手に', subEn: 'Owari falls to Hideyoshi', shake: 0 },
+        mom: 14,
+      }),
+    },
+    // ---------- 家康が動かない + 秀吉、小牧山を総攻め ----------
+    stayStorm: {
+      10: altPhase(10, {
+        ja: { phase: '小牧山の総攻め', label: '総攻め', cam: 'CAM · 小牧山',
+          title: '秀吉、小牧山へ総攻めをかける',
+          text: '<span class="info-west">秀吉</span>は楽田から小牧山へ総攻めをかけた。だが小牧山には<span class="info-east">家康</span>自身と徳川の主力が<span class="info-highlight">そろって待ち構えていた</span>。土塁と堀に阻まれ、秀吉の兵が次々に倒れる。' },
+        en: { phase: 'ASSAULT ON KOMAKI', label: 'Assault', cam: 'CAM · MOUNT KOMAKI',
+          title: 'Hideyoshi throws everything at Mount Komaki',
+          text: `<span class="info-west">Hideyoshi</span> launches an all-out attack on Mount Komaki — but <span class="info-east">Ieyasu</span> himself and the whole Tokugawa main army <span class="info-highlight">are waiting</span>. Stopped by the earthworks and moats, Hideyoshi's men fall in droves.` },
+        cam: { pos: [-20, 36, -14], look: [-38, 0, -40] },
+        units: Object.assign({}, KOMAKI, { hideyoshi: [-24, -52], hidetsugu: [-30, -50], hori: [-20, -46], ikeda: [72, 76], mori: [68, 74], ii: [-34, -46], sakai: [-32, -40], honda: [-38, -48] }),
+        battles: [{ x: -30, z: -46 }, { x: -26, z: -48 }], battling: ['hideyoshi', 'ii', 'hori', 'sakai'],
+        arrows: [at('hideyoshi', 'ieyasu', W), at('ii', 'hori', E)],
+        cine: { focus: ['hideyoshi', 'ieyasu'], blend: 0.7, orbit: 0.025, dolly: 0.1 },
+        moment: { ja: '小牧山の決戦', en: 'SHOWDOWN AT KOMAKI', subJa: '家康、みずから守る', subEn: 'Ieyasu defends in person', shake: 0.7, accent: 'gold' },
+        mom: 52,
+      }),
+      11: altPhase(11, {
+        ja: { phase: 'その後', label: 'その後', cam: 'CAM · 尾張',
+          title: '小牧山の決戦',
+          text: '総攻めは失敗し、秀吉は多くの兵を失った。三河へ入った池田・森の隊も呼び戻される。家康は<span class="info-highlight">本国も小牧山も守りぬいた</span>。だが決着はつかず、にらみ合いはまだまだ続く。' },
+        en: { phase: 'WHAT CAME AFTER', label: 'After', cam: 'CAM · OWARI',
+          title: 'Showdown at Komaki',
+          text: `The assault fails and Hideyoshi loses many men. The Ikeda and Mori raiders are called back from Mikawa. Ieyasu <span class="info-highlight">has held both his homeland and Mount Komaki</span> — but nothing is settled, and the standoff goes on.` },
+        cam: { pos: [-4, 64, 24], look: [-20, 0, -30] },
+        units: Object.assign({}, KOMAKI, { hideyoshi: [-8, -60], hidetsugu: [0, -54], hori: [6, -58], ikeda: [-14, -52], mori: [-20, -54] }),
+        arrows: [],
+        moment: { ja: '小牧山の決戦', en: 'SHOWDOWN AT KOMAKI', subJa: '秀吉、退く', subEn: 'Hideyoshi pulls back', shake: 0 },
+        mom: 58,
+      }),
+    },
+    // ---------- 家康が出陣した + 秀吉、手薄な小牧山を攻める ----------
+    goStorm: {
+      10: altPhase(10, {
+        ja: { phase: '手薄な小牧山', label: '小牧山', cam: 'CAM · 小牧山',
+          title: '秀吉、家康の留守の小牧山を攻める',
+          text: '<span class="info-west">秀吉</span>は長久手へ向かわず、家康の出たあとの小牧山を攻めた。守るのは<span class="info-east">酒井忠次</span>と<span class="info-east">本多忠勝</span>らだ。榊原康政が改修した土塁と堀が、<span class="info-highlight">秀吉の大軍をはね返す</span>。' },
+        en: { phase: 'KOMAKI UNDER ATTACK', label: 'Komaki', cam: 'CAM · MOUNT KOMAKI',
+          title: 'Hideyoshi attacks Mount Komaki while Ieyasu is away',
+          text: `Instead of heading for Nagakute, <span class="info-west">Hideyoshi</span> attacks Mount Komaki, left behind by Ieyasu. Holding it are <span class="info-east">Sakai Tadatsugu</span> and <span class="info-east">Honda Tadakatsu</span>. The earthworks and moats rebuilt by Sakakibara <span class="info-highlight">throw back Hideyoshi's army</span>.` },
+        cam: { pos: [-20, 36, -14], look: [-38, 0, -40] },
+        units: { hideyoshi: [-24, -52], hidetsugu: [-14, -44], hori: [-20, -46], ikeda: [33, 42], mori: [28, 39], ieyasu: [-30, 2], nobukatsu: [-34, 6], ii: [-26, 6], sakakibara: [-22, 0], sakai: [-34, -42], honda: [-38, -46] },
+        battles: [{ x: -30, z: -46 }], battling: ['hideyoshi', 'sakai', 'hori', 'honda'],
+        defeated: ['mori', 'ikeda'],
+        arrows: [at('hideyoshi', 'sakai', W), at('hori', 'honda', W)],
+        cine: { focus: ['sakai', 'hideyoshi'], blend: 0.7, orbit: 0.025, dolly: 0.1 },
+        moment: { ja: '小牧山を攻める', en: 'ATTACK ON KOMAKI', subJa: '酒井・本多が守る', subEn: 'Sakai and Honda hold', shake: 0.6, accent: 'gold' },
+        mom: 84,
+      }),
+      11: altPhase(11, {
+        ja: { phase: 'その後', label: 'その後', cam: 'CAM · 尾張',
+          title: '小牧山、持ちこたえる',
+          text: '小牧山は落ちず、夜には家康の本隊も戻ってきた。秀吉は<span class="info-highlight">一日に二度も敗れた</span>ことになる。それでも秀吉はあきらめず、やがて信雄との話し合いで家康の戦う理由を奪おうとするだろう。' },
+        en: { phase: 'WHAT CAME AFTER', label: 'After', cam: 'CAM · OWARI',
+          title: 'Komaki Holds',
+          text: `Mount Komaki does not fall, and Ieyasu's main army is back by nightfall. Hideyoshi has been <span class="info-highlight">beaten twice in a single day</span>. Even so, he won't give up — sooner or later he will try to take away Ieyasu's reason to fight by talking Nobukatsu into peace.` },
+        cam: { pos: [-4, 64, 24], look: [-20, 0, -30] },
+        units: Object.assign({}, KOMAKI, { hideyoshi: [-8, -60], hidetsugu: [0, -54], hori: [6, -58], ikeda: [33, 42], mori: [28, 39] }),
+        defeated: ['mori', 'ikeda'],
+        arrows: [],
+        moment: { ja: '小牧山、持ちこたえる', en: 'KOMAKI HOLDS', subJa: '秀吉、一日に二度敗れる', subEn: 'Hideyoshi beaten twice in a day', shake: 0 },
+        mom: 90,
+      }),
+    },
+  };
+
+  _replaceObj(SEG, KOMA_SEG);
+  _replaceArr(DECISION_IDX, [3, 10]);
+  _replaceObj(DECISIONS, {
+    3: {
+      who: 'ieyasu', applies: () => true,
+      ja: { title: '家康の決断', situation: '池田・森・堀・秀次の2万が、ひそかに楽田を出て南へ向かったらしい。ねらいは三河か。だが小牧山を出れば、楽田の秀吉に追われるかもしれない。' },
+      en: { title: "IEYASU'S DECISION", situation: 'Word is that Ikeda, Mori, Hori and Hidetsugu have slipped out of Gakuden with 20,000 men, heading south — probably for Mikawa. But leave Mount Komaki, and Hideyoshi may come after you from Gakuden.' },
+      options: () => [
+        { id: 'go', history: true, ja: ['夜のうちに小牧山を出て追う', '史実どおり。中入りの軍を背後から討つ'], en: ['Leave Komaki by night and give chase', 'As in history: hit the raiders from behind'] },
+        { id: 'stay', ja: ['小牧山を動かない', '岡崎には急使を送って守らせる'], en: ['Stay on Mount Komaki', 'Send riders to tell Okazaki to hold'] },
+      ],
+    },
+    10: {
+      who: 'hideyoshi', applies: () => true,
+      ja: { title: '秀吉の決断' },
+      en: { title: "HIDEYOSHI'S DECISION" },
+      situation: () => decideState.choices[3] === 'stay'
+        ? { ja: '家康はまだ小牧山にいる。中入りの軍は三河へ入った。この機を、どう生かす？', en: "Ieyasu is still on Mount Komaki, and the raiders are in Mikawa. How will you use this chance?" }
+        : { ja: '長久手で中入りの軍が敗れ、池田恒興と森長可が討たれたという。家康は小牧山を出ている。', en: 'Word comes that the raiders were beaten at Nagakute, and Ikeda Tsuneoki and Mori Nagayoshi are dead. Ieyasu is away from Mount Komaki.' },
+      options: () => {
+        const go = decideState.choices[3] !== 'stay';
+        return [
+          { id: 'rush', history: go, ja: go ? ['長久手へ駆けつける', '史実どおり。大軍で家康を追う'] : ['大軍で三河へ攻めこむ', '中入りの軍に続く'], en: go ? ['Race to Nagakute', 'As in history: chase Ieyasu with the main army'] : ['Invade Mikawa with the main army', 'Follow the raiders in'] },
+          { id: 'storm', ja: go ? ['手薄な小牧山を攻める', '家康の留守をつく'] : ['小牧山に総攻めをかける', '家康のいる陣を力で破る'], en: go ? ['Attack the thinly held Mount Komaki', 'Strike while Ieyasu is away'] : ['Storm Mount Komaki', "Break Ieyasu's camp by force"] },
+        ];
+      },
+    },
+  });
+  _replaceObj(ENDINGS, {
+    E1: { ja: ['史実：長久手の勝利', '家康は中入りの軍を討ち、秀吉が駆けつける前に小牧山へ戻った。'], en: ['History: Victory at Nagakute', 'Ieyasu destroys the raiders and is back on Mount Komaki before Hideyoshi arrives.'] },
+    E2: { ja: ['小牧山、持ちこたえる', '家康の留守を秀吉が攻めたが、小牧山は落ちなかった。'], en: ['Komaki Holds', 'Hideyoshi attacks while Ieyasu is away, but Mount Komaki holds.'] },
+    E3: { ja: ['岡崎、危うし', '家康が動かないうちに、中入りの軍と秀吉の本隊が三河へ攻めこんだ。'], en: ['Okazaki in Danger', 'While Ieyasu waits, the raiders and then Hideyoshi himself push into Mikawa.'] },
+    E4: { ja: ['小牧山の決戦', '秀吉の総攻めを、家康みずから小牧山で退けた。'], en: ['Showdown at Komaki', 'Ieyasu personally beats back Hideyoshi\'s assault on Mount Komaki.'] },
+  });
+
+  Object.assign(STR.en, {
+    'sim.title': 'Komaki–Nagakute', 'sim.sub': 'Ieyasu vs. Hideyoshi', 'sim.d1': 'Tenshō 12', 'sim.d2': '4th mo. 9',
+    'legend.east': 'Tokugawa–Oda', 'legend.west': 'Hashiba',
+    'sim.loading': 'Deploying the armies...',
+    'name.ieyasu': 'Tokugawa Ieyasu', 'name.hideyoshi': 'Hashiba Hideyoshi',
+    'wi.historyDesc': 'What actually happened from the 3rd to the 11th month of 1584.',
+    'dm.desc': 'Make two calls — as Tokugawa Ieyasu and as Hashiba Hideyoshi. Four endings to discover.',
+  });
+  Object.assign(STR.ja, {
+    'sim.title': '小牧・長久手', 'sim.sub': '家康と秀吉、ただ一度の対決', 'sim.d1': '天正十二年', 'sim.d2': '四月九日',
+    'legend.east': '徳川・織田信雄', 'legend.west': '羽柴',
+    'sim.loading': '尾張に布陣図を展開中',
+    'name.ieyasu': '徳川家康', 'name.hideyoshi': '羽柴秀吉',
+    'wi.historyDesc': '天正十二年三月〜十一月に実際に起きたこと。',
+    'dm.desc': '徳川家康と羽柴秀吉、2つの決断で展開が変わる。エンディングは全4種。',
+  });
+}
+
 const decideState = { active: false, choices: {}, wasPlaying: false, open: null };
 let altPhaseSet = new Set();
 let lastAppliedPhase = -1;
@@ -20133,6 +20761,11 @@ const GROUND_ROADS = {
     [[-46, 28], [-30, 24], [-12, 20], [6, 14], [18, 15], [27, 17]],
     [[-2, -6], [-6, -14], [-8, -22]],
   ],
+  komaki: [
+    [[-42, -36], [-30, -20], [-30, 2], [-14, -4], [6, 4], [18, 16], [28, 36], [36, 58], [72, 76]],   // 小牧山から小幡・長久手・岩崎、三河へ
+    [[-8, -60], [-2, -40], [6, 4]],                                                                    // 楽田から南へ
+    [[-16, -82], [-26, -60], [-42, -36]],                                                              // 犬山から小牧山
+  ],
   hakodate: [
     [[-30, 18], [-14, 8], [-10, 4], [0, -2], [8, -4], [20, -16], [30, -26]],   // 市街から一本木・千代ヶ岱・五稜郭へ
     [[-90, -32], [-50, -28], [-30, -24], [-8, -18], [20, -22]],               // 有川・七重浜からの道
@@ -20236,6 +20869,7 @@ function groundRiverLines() {
   if (IS_ICHI) return ICHI_RIVERS;
   if (IS_BUNEI) return [];
   if (IS_HAKO) return [];
+  if (IS_KOMA) return KOMA_RIVERS;
   const line = [];
   for (let i = 0; i <= 30; i++) {
     const t = i / 30, x = -70 + t * 140;
@@ -20443,6 +21077,7 @@ function buildForest() {
       const h = sampleGrid(groundGrid.H, jx, jz);
       const slope = 1 - groundSlope(jx, jz).ny;
       if ((IS_SHIZ || IS_MINA || IS_OSAKA || IS_WINTER) && h < 0.3) continue;
+      if (IS_KOMA && (_hash2(jx * 1.6, jz * 2.2) > 0.5 || Math.hypot((jx + 42) / 9, (jz + 36) / 9) < 1 || Math.hypot((jx + 8) / 8, (jz + 60) / 6) < 1 || Math.hypot((jx - 27) / 9, (jz - 38) / 7) < 1 || Math.hypot((jx - 36) / 4, (jz - 58) / 4) < 1 || Math.hypot((jx + 30) / 4, (jz - 2) / 4) < 1)) continue;   // 小牧: 小牧山・楽田・仏ケ根・岩崎城・小幡城に木を置かない
       if (IS_HAKO && (hakoSeaDepth(jx, jz) > -3 || _hash2(jx * 1.9, jz * 2.1) > 0.4 || Math.hypot((jx - 32) / 16, (jz + 32) / 16) < 1 || Math.hypot((jx + 28) / 14, (jz - 18) / 9) < 1 || Math.hypot((jx - 8) / 6, (jz + 4) / 6) < 1 || Math.hypot((jx + 10) / 5, (jz - 4) / 4) < 1)) continue;   // 箱館: 海・五稜郭・市街・陣屋・関門に木を置かない
       if (IS_BUNEI && (bunSeaDepth(jx, jz) > -3 || _hash2(jx * 1.7, jz * 2.3) > 0.45 || Math.hypot((jx - 14) / 10, (jz + 2) / 7) < 1 || Math.hypot((jx + 22) / 8, jz / 6) < 1 || Math.hypot((jx + 4) / 5, (jz - 10) / 4) < 1 || Math.hypot((jx - 48) / 4, (jz + 8) / 5) < 1)) continue;   // 文永: 海・浜・博多・干潟・警固所・筥崎宮に木を置かない
       if (IS_ICHI && (ichiSeaDepth(jx, jz) > -3 || _hash2(jx * 1.3, jz * 2.9) > 0.42 || Math.hypot((jx - 20) / 12, (jz + 6) / 9) < 1 || Math.hypot((jx + 44) / 9, (jz - 4) / 6) < 1)) continue;   // 一ノ谷: 海・浜・福原・陣に木を置かない
@@ -20595,6 +21230,11 @@ const ACTS = {
     { from: 3, ja: ['第二幕', '朝', '今川の進軍'], en: ['ACT II', 'MORNING', 'The Imagawa Advance'] },
     { from: 7, ja: ['第三幕', '昼', '嵐の前'], en: ['ACT III', 'MIDDAY', 'Before the Storm'] },
     { from: 10, ja: ['第四幕', '午後', '桶狭間'], en: ['ACT IV', 'AFTERNOON', 'Okehazama'] },
+  ],
+  komaki: [
+    { from: 0, ja: ['第一幕', '天正十二年三月', '小牧山'], en: ['ACT I', '3RD MONTH 1584', 'Mount Komaki'] },
+    { from: 3, ja: ['第二幕', '四月九日', '長久手'], en: ['ACT II', '4TH MONTH 9', 'Nagakute'] },
+    { from: 10, ja: ['第三幕', 'その後', '戦と政治'], en: ['ACT III', 'AFTERMATH', 'War and Politics'] },
   ],
   hakodate: [
     { from: 0, ja: ['第一幕', '明治二年四月', '上陸'], en: ['ACT I', '4TH MONTH 1869', 'The Landing'] },
@@ -21284,6 +21924,27 @@ const CAREERS = {
               opts: [['Circle through the hills by night and raid Tobigasuyama', 1], ['Make a night attack straight at the Takeda HQ', 0], ['Return to guard Okazaki Castle', 0]],
               exp: 'Ieyasu sent Sakai Tadatsugu to raid the Tobigasuyama forts. With their rear cut, the Takeda had to attack the fences at Shitaragahara.' } },
         ] },
+      { battle: 'komaki', unit: 'ieyasu', year: 1584, age: 42,
+        ja: { who: '徳川家康', intro: '本能寺の変のあと、家康は甲斐・信濃にも力を広げた。信長の次男・織田信雄にたのまれ、勢いを増す羽柴秀吉と戦うことになる。',
+          outro: '戦では勝った。だが信雄が秀吉と和睦してしまい、家康は戦う理由を失った。2年後、家康は秀吉に従う。' },
+        en: { who: 'Tokugawa Ieyasu', intro: 'After Honnō-ji, Ieyasu extended his power into Kai and Shinano. Now Nobunaga\'s second son, Oda Nobukatsu, asks him to stand against the rising Hashiba Hideyoshi.',
+          outro: 'Ieyasu wins the battle — but Nobukatsu makes peace with Hideyoshi, leaving Ieyasu with no reason to fight. Two years later he submits to Hideyoshi.' },
+        quiz: [
+          { at: 3,
+            ja: { sit: '池田・森・堀・秀次の2万が、ひそかに楽田を出て南へ向かったという知らせが入った。ねらいは三河らしい。',
+              opts: [['夜のうちに小牧山を出て、中入りの軍を追う', 1], ['小牧山を動かず、岡崎へ急使だけ送る', 0], ['楽田の秀吉の本陣へ攻めかかる', 0]],
+              exp: '家康は4月8日の夜に小牧山を出て小幡城に入り、ここを拠点に長久手方面へ向かって、中入りの軍を打ち破った。' },
+            en: { sit: 'Word comes that Ikeda, Mori, Hori and Hidetsugu have slipped out of Gakuden with 20,000 men, heading south — probably for Mikawa.',
+              opts: [['Leave Komaki by night and chase the raiders', 1], ['Stay on Komaki and just send riders to Okazaki', 0], ["Attack Hideyoshi's headquarters at Gakuden", 0]],
+              exp: 'On the night of the 8th Ieyasu left Mount Komaki for Obata Castle, and from there struck toward Nagakute and destroyed the raiding army.' } },
+          { at: 10,
+            ja: { sit: '池田恒興と森長可を討ちとった。そこへ、秀吉が大軍を率いて楽田を出たという知らせが届く。',
+              opts: [['すぐに兵をまとめ、小幡城を経て小牧山へ戻る', 1], ['長久手にとどまり、秀吉の本隊を迎え撃つ', 0], ['勢いに乗って、楽田の本陣を攻める', 0]],
+              exp: '家康と信雄は小幡城を経て、夜8時ごろには小牧山へ戻った。秀吉が駆けつけたときには、もう家康の姿はなかった。' },
+            en: { sit: "You've killed Ikeda Tsuneoki and Mori Nagayoshi. Then news arrives: Hideyoshi has left Gakuden with his main army.",
+              opts: [['Gather your men and return to Komaki via Obata', 1], ["Stay at Nagakute and meet Hideyoshi's army", 0], ['Ride the momentum and attack Gakuden', 0]],
+              exp: 'Ieyasu and Nobukatsu went back by way of Obata Castle and were on Mount Komaki by about 8 p.m. By the time Hideyoshi arrived, Ieyasu was long gone.' } },
+        ] },
       { battle: 'sekigahara', unit: 'ieyasu', year: 1600, age: 59,
         ja: { who: '徳川家康', intro: '信長と秀吉の時代を生き抜いた家康は、秀吉の死後、大名たちの筆頭となった。そこへ石田三成らが兵を挙げる。',
           outro: '天下分け目の戦いに勝った。3年後、家康は征夷大将軍となり、江戸に幕府を開く。' },
@@ -21472,9 +22133,9 @@ const CAREERS = {
         ] },
       { battle: 'shizugatake', unit: 'hideyoshi', year: 1583, age: 47,
         ja: { who: '羽柴秀吉', intro: '信長のあとをめぐって、織田家の重臣・柴田勝家と争うことになった。余呉湖のまわりで砦を並べてにらみ合うなか、秀吉は兵を挙げた織田信孝を討つため美濃の大垣へ向かう。',
-          outro: '勝家を破った秀吉は、織田家の中で並ぶ者のない力を手にした。やがて関白となり、天下を一つにまとめあげる。' },
+          outro: '勝家を破った秀吉は、織田家の中で並ぶ者のない力を手にした。だが信長の次男・信雄は、それを喜ばなかった。' },
         en: { who: 'Hashiba Hideyoshi', intro: 'Hideyoshi and Shibata Katsuie, the Oda clan\'s senior general, are fighting over Nobunaga\'s legacy. While their forts face off around Lake Yogo, Hideyoshi heads to Ōgaki in Mino to deal with Oda Nobutaka.',
-          outro: 'With Katsuie beaten, no one in the Oda clan can match Hideyoshi. He will become imperial regent and unite all of Japan.' },
+          outro: "With Katsuie beaten, no one in the Oda clan can match Hideyoshi — though Nobunaga's son Nobukatsu is far from happy about it." },
         quiz: [
           { at: 4,
             ja: { sit: '大垣にいるところへ、「大岩山の砦が落ち、中川清秀が討たれた」という知らせが届いた。',
@@ -21490,6 +22151,27 @@ const CAREERS = {
             en: { sit: 'Night, at Kinomoto. Up on Ōiwayama, Sakuma Morimasa seems to have seen the line of torches and realized you are back.',
               opts: [['Chase Morimasa the moment he pulls back', 1], ['Rest the men until dawn', 0], ["Strike straight at Katsuie's headquarters", 0]],
               exp: 'As soon as Morimasa abandoned Ōiwayama and began to withdraw, Hideyoshi ordered the pursuit. At dawn his young retainers charged Shibata Katsumasa\'s unit below Shizugatake — the birth of the "Seven Spears of Shizugatake."' } },
+        ] },
+      { battle: 'komaki', unit: 'hideyoshi', year: 1584, age: 48,
+        ja: { who: '羽柴秀吉', intro: '織田家の中で一番の力を持った秀吉。それを喜ばない信長の次男・信雄が、徳川家康と手を結んだ。尾張の小牧山で、家康とのにらみ合いが始まる。',
+          outro: '戦う理由を失った家康は、2年後、秀吉に従った。秀吉は関白となり、やがて天下を一つにまとめあげる。' },
+        en: { who: 'Hashiba Hideyoshi', intro: "Hideyoshi is now the strongest man in the Oda clan — and Nobunaga's second son Nobukatsu, unhappy about it, has allied with Tokugawa Ieyasu. A standoff with Ieyasu begins at Mount Komaki in Owari.",
+          outro: 'Left without a cause, Ieyasu submits two years later. Hideyoshi becomes imperial regent and goes on to unite all of Japan.' },
+        quiz: [
+          { at: 2,
+            ja: { sit: '小牧山の家康とのにらみ合いが続く。池田恒興が「手薄な三河を突けば、家康はあわてて動く」と言ってきた。',
+              opts: [['策を認め、秀次を総大将に中入りの軍を出す', 1], ['策をしりぞけ、にらみ合いを続ける', 0], ['全軍で小牧山に総攻めをかける', 0]],
+              exp: '秀吉は策を認めた。4月6日の夜、池田・森・堀、そして総大将の秀次の隊、あわせて2万ほどが楽田を出た。だがこの動きは、家康につかまれてしまう。' },
+            en: { sit: 'The standoff with Ieyasu drags on. Ikeda Tsuneoki suggests: "Strike thinly guarded Mikawa, and Ieyasu will have to move."',
+              opts: [['Approve the plan and send a raiding army under Hidetsugu', 1], ['Reject it and keep up the standoff', 0], ['Storm Mount Komaki with everything', 0]],
+              exp: 'Hideyoshi approved. On the night of the 6th, Ikeda, Mori, Hori and the nominal commander Hidetsugu left Gakuden with about 20,000 men — but Ieyasu found out.' } },
+          { at: 11,
+            ja: { sit: '長久手で中入りの軍が敗れ、池田恒興と森長可を失った。家康はまだ戦い続ける構えだ。',
+              opts: [['信雄と和睦し、家康の戦う理由をなくす', 1], ['もう一度、大軍で小牧山を攻める', 0], ['兵を引いて大坂へ帰る', 0]],
+              exp: '秀吉は信雄と単独で和睦を結び、家康は戦う理由を失った。戦では負けた秀吉が、政治では勝ったのだ。' },
+            en: { sit: "Your raiders were beaten at Nagakute, and you've lost Ikeda Tsuneoki and Mori Nagayoshi. Ieyasu is ready to keep fighting.",
+              opts: [["Make peace with Nobukatsu and take away Ieyasu's cause", 1], ['Attack Mount Komaki again with a huge army', 0], ['Pull back to Osaka', 0]],
+              exp: "Hideyoshi made a separate peace with Nobukatsu, leaving Ieyasu without a cause. Beaten on the battlefield, Hideyoshi won the politics." } },
         ] },
     ],
   },
@@ -21675,10 +22357,16 @@ Object.assign(STR.en, {
 
 // ----- セーブデータ -----
 function careerLoad(id) {
-  try { const s = JSON.parse(localStorage.getItem('sg_career_' + id) || 'null'); return (s && typeof s.stage === 'number') ? s : null; } catch (e) { return null; }
+  try {
+    const s = JSON.parse(localStorage.getItem('sg_career_' + id) || 'null');
+    if (!s || typeof s.stage !== 'number') return null;
+    // v39で家康の生涯に小牧・長久手(4戦目)が入った。それより前のセーブで関ヶ原以降をクリアしていたら1つずらす
+    if (id === 'ieyasu' && s.v !== 2 && s.stage >= 4) s.stage += 1;
+    return s;
+  } catch (e) { return null; }
 }
 function careerSave(id, stage, misses) {
-  try { localStorage.setItem('sg_career_' + id, JSON.stringify({ stage, misses, at: Date.now() })); return true; } catch (e) { return false; }
+  try { localStorage.setItem('sg_career_' + id, JSON.stringify({ stage, misses, at: Date.now(), v: 2 })); return true; } catch (e) { return false; }
 }
 function careerRating(cid, m) { const L = LANG === 'en' ? CAREERS[cid].en : CAREERS[cid].ja; return L.r[m === 0 ? 0 : m <= 3 ? 1 : 2]; }
 function careerKamon(cid) { return CAREERS[cid].kamon || (typeof kamonImages !== 'undefined' && kamonImages.ieyasu) || ''; }
