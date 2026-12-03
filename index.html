@@ -2627,6 +2627,39 @@ html[lang="en"] .cr-name { font-family: 'Cormorant Garamond', serif; font-size: 
 .cr-btn.main, .cp-btn.main { background: linear-gradient(135deg, #a32222, #6e1414); border-color: #f4c542; color: #fff4d8; }
 .cp-btn.save { background: #c9a961; color: #1a130c; border-color: #f4c542; }
 .cp-btn.save.done { background: rgba(201,169,97,0.25); color: #f4e8cc; }
+/* ===== 結果シェア ===== */
+#ecShare { background: rgba(10,8,5,0.6); border: 1px solid #c9a961; color: #f4e8cc; }
+.app.pop #ecShare { background: #23c4f8; border: 2.5px solid #1b1b1f; border-radius: 12px; color: #1b1b1f; box-shadow: 3px 3px 0 #1b1b1f; font-weight: 900; }
+.cp-btn.share { background: #1f3a4f; border-color: #6fb3d9; color: #eaf6ff; }
+.share-sheet { position: fixed; inset: 0; z-index: 5000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(6,4,2,0.72); }
+.share-sheet.active { display: flex; }
+.ss-box { width: min(440px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; background: #171108; border: 1px solid #c9a961; color: #f4e8cc; padding: 14px 14px 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); font-family: 'Noto Serif JP', serif; }
+.ss-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ss-title { font-size: 15px; font-weight: 900; letter-spacing: 0.12em; }
+.ss-close { background: none; border: none; color: inherit; font-size: 18px; cursor: pointer; padding: 4px 8px; }
+.ss-preview { position: relative; width: 100%; aspect-ratio: 1200 / 630; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ss-preview img { display: none; width: 100%; height: 100%; object-fit: contain; }
+.ss-preview img.ready { display: block; }
+.ss-preview.ready .ss-making { display: none; }
+.ss-making { font-size: 12px; opacity: 0.75; letter-spacing: 0.08em; }
+.ss-text { margin: 10px 0 12px; font-size: 11.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; opacity: 0.85; background: rgba(255,255,255,0.05); padding: 8px 10px; }
+.ss-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ss-btn { font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; padding: 11px 6px; cursor: pointer; background: rgba(10,8,5,0.6); color: #f4e8cc; border: 1px solid rgba(201,169,97,0.5); }
+.ss-btn[hidden] { display: none; }
+.ss-btn:disabled { opacity: 0.45; cursor: default; }
+.ss-btn.main { grid-column: 1 / -1; background: linear-gradient(135deg, #a32222, #6e1414); border-color: #f4c542; color: #fff4d8; }
+.ss-btn.x { background: #000; color: #fff; border-color: #555; }
+.ss-btn.line { background: #06c755; color: #fff; border-color: #06c755; }
+.ss-btn.done { background: rgba(201,169,97,0.25); }
+/* もしも合戦(ポップ) */
+.share-sheet.pop .ss-box { background: #fff; color: #1b1b1f; border: 3px solid #1b1b1f; border-radius: 18px; box-shadow: 6px 6px 0 #1b1b1f; font-family: 'M PLUS Rounded 1c', sans-serif; }
+.share-sheet.pop .ss-preview { background: #fff6cf; border-radius: 10px; }
+.share-sheet.pop .ss-text { background: #f4f4f6; border-radius: 10px; }
+.share-sheet.pop .ss-btn { border: 2.5px solid #1b1b1f; border-radius: 12px; box-shadow: 3px 3px 0 #1b1b1f; font-weight: 900; background: #fff; color: #1b1b1f; }
+.share-sheet.pop .ss-btn.main { background: #ff4f9a; color: #fff; }
+.share-sheet.pop .ss-btn.x { background: #1b1b1f; color: #fff; }
+.share-sheet.pop .ss-btn.line { background: #06c755; color: #fff; }
+.share-sheet.pop .ss-btn.done { background: #ffd23f; }
 .cr-hint { font-size: 10px; color: #8a7c69; text-align: center; margin-top: 10px; }
 .cr-soon { font-size: 10.5px; color: #8a7c69; text-align: center; margin-top: 18px; letter-spacing: 0.1em; }
 .career-panel { width: min(350px, 92vw); }
@@ -3069,6 +3102,7 @@ html[lang="en"] .act-card .ac-title { font-family: 'Cormorant Garamond', 'Noto S
         <div class="ec-found"></div>
         <div class="ec-btns">
           <button type="button" id="ecAgain"></button>
+          <button type="button" id="ecShare"></button>
           <button type="button" id="ecHistory"></button>
         </div>
       </div>
@@ -20628,12 +20662,13 @@ function showEndCard() {
     `<span class="ec-dot${found.includes(k) ? ' on' : ''}${k === id ? ' now' : ''}"></span>`).join('') +
     `<span class="ec-count">${found.length} / ${Object.keys(ENDINGS).length} ${t('dm.found')}</span>`;
   card.querySelector('#ecAgain').textContent = t('dm.again');
+  card.querySelector('#ecShare').textContent = t('sh.btn');
   card.querySelector('#ecHistory').textContent = t('dm.history');
   card.classList.add('active');
   refreshScenarioUI();
 }
 
-function hideEndCard() { document.getElementById('endCard').classList.remove('active'); }
+function hideEndCard() { document.getElementById('endCard').classList.remove('active'); if (typeof shareClose === 'function') shareClose(); }
 
 function restartDecisions() {
   hideEndCard();
@@ -20739,6 +20774,7 @@ function initWhatIf() {
   document.getElementById('wiClose').addEventListener('click', () => modal.classList.remove('active'));
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
   document.getElementById('ecAgain').addEventListener('click', restartDecisions);
+  document.getElementById('ecShare').addEventListener('click', () => shareOpen('ending'));
   document.getElementById('ecHistory').addEventListener('click', () => { hideEndCard(); setScenario(null); });
   document.getElementById('ecClose').addEventListener('click', hideEndCard);
   refreshScenarioUI();
@@ -22572,6 +22608,7 @@ function careerShowClear() {
     <div class="cp-battle">${last ? t('cr.lifeClear') : careerBattleName(st.battle)}</div>
     <div class="dp-sit">${S.outro}${last ? `<br><br><b>${careerRating(careerState.cid, careerState.misses)}</b>` : ''}</div>
     <div class="cp-btns"><button type="button" class="cp-btn save" id="cpSave">${t('cr.save')}</button>
+    <button type="button" class="cp-btn share" id="cpShare">${t('sh.btn')}</button>
     ${last ? '' : `<button type="button" class="cp-btn main" id="cpNext">${t('cr.nextBattle')}</button>`}
     <button type="button" class="cp-btn" id="cpTimeline">${t('cr.toTimeline')}</button></div>`;
   document.getElementById('sim-container').classList.add('deciding');
@@ -22582,6 +22619,7 @@ function careerShowClear() {
       e.currentTarget.classList.add('done');
     }
   });
+  document.getElementById('cpShare').addEventListener('click', () => shareOpen('career'));
   const nx = document.getElementById('cpNext');
   if (nx) nx.addEventListener('click', () => careerGo(careerState.cid, careerState.stage + 1, careerState.misses));
   document.getElementById('cpTimeline').addEventListener('click', careerExitToTimeline);
@@ -22603,6 +22641,7 @@ function careerLeave() {
   } catch (e) { /* ignore */ }
 }
 function careerExitToTimeline() {
+  shareClose();
   if (typeof endCinematic === 'function') endCinematic();
   stopPlay();
   if (typeof audioQuiet === 'function') audioQuiet();
@@ -22615,6 +22654,402 @@ screens.career = document.getElementById('screen-career');
 document.getElementById('titleCareer').addEventListener('click', () => { renderCareer(); showScreen('career'); });
 document.getElementById('backFromCareer').addEventListener('click', () => { renderTitle(); showScreen('title'); });
 
+// ========================================================
+// ===== 結果シェア(もしも合戦の結末・武将の生涯のクリア) =====
+// ========================================================
+// 結果カードの画像(1200x630)を作り、共有シート・X・LINE・画像保存・テキストコピーで送れるようにする
+const SHARE_BASE = 'https://sengoku1600.shop/';
+const shareState = { text: '', url: '', blob: null, file: null, token: 0 };
+
+Object.assign(STR.ja, {
+  'sh.btn': '結果をシェア', 'sh.title': '結果をシェア', 'sh.native': '画像つきでシェア', 'sh.x': 'X でポスト',
+  'sh.line': 'LINE で送る', 'sh.save': '画像を保存', 'sh.copy': 'テキストをコピー', 'sh.copied': '✓ コピーしました',
+  'sh.making': '結果カードを作成中…', 'sh.whatif': 'もしも合戦', 'sh.life': '武将の生涯',
+  'sh.tagIf': '#戦国シミュレーション #もしも合戦', 'sh.tagLife': '#戦国シミュレーション #武将の生涯',
+});
+Object.assign(STR.en, {
+  'sh.btn': 'Share result', 'sh.title': 'Share your result', 'sh.native': 'Share with image', 'sh.x': 'Post on X',
+  'sh.line': 'Send on LINE', 'sh.save': 'Save image', 'sh.copy': 'Copy text', 'sh.copied': '✓ Copied',
+  'sh.making': 'Making your result card…', 'sh.whatif': 'WHAT-IF MODE', 'sh.life': "A WARLORD'S LIFE",
+  'sh.tagIf': '#SengokuSimulation #WhatIf', 'sh.tagLife': '#SengokuSimulation',
+});
+
+function shareLink(params) {
+  const q = new URLSearchParams(params);
+  q.set('lang', LANG === 'en' ? 'en' : 'ja');
+  return SHARE_BASE + '?' + q.toString();
+}
+function shareBattleInfo(id) {
+  const fb = findBattle(id);
+  return fb ? { name: battleL(fb.battle).name, year: fb.battle.year || '' } : { name: id, year: '' };
+}
+
+// ---- もしも合戦の結末 ----
+function shareEndingData() {
+  const id = endingId();
+  const keys = Object.keys(ENDINGS);
+  const E = ENDINGS[id][LANG === 'en' ? 'en' : 'ja'];
+  const found = loadEndingsFound();
+  const b = shareBattleInfo(BATTLE_ID);
+  const n = keys.indexOf(id) + 1, total = keys.length;
+  const text = LANG === 'en'
+    ? `${b.name} (${b.year}) — What-If mode\nI reached Ending ${n}/${total}: "${E[0]}" (${found.length}/${total} found). Which ending will you reach?\n${t('sh.tagIf')}`
+    : `【${b.name}】もしも合戦で、結末${n}「${E[0]}」にたどり着いた！（${found.length}/${total} 発見）\nあなたはどの結末になる？\n${t('sh.tagIf')}`;
+  const kamons = (GENERAL_IDS || []).map(g => (typeof kamonImages !== 'undefined' && kamonImages[g]) || '').filter(Boolean);
+  return {
+    kind: 'ending', text, url: shareLink({ battle: BATTLE_ID, open: '1', mode: 'decide' }),
+    card: { battle: b.name, year: b.year, label: `${t('dm.ending')} ${n} / ${total}`, name: E[0], desc: E[1],
+      dots: keys.map(k => ({ on: found.includes(k), now: k === id })), count: `${found.length} / ${total} ${t('dm.found')}`, kamons },
+  };
+}
+
+// ---- 武将の生涯 ----
+function shareCareerData() {
+  const cid = careerState.cid, C = CAREERS[cid], L = LANG === 'en' ? C.en : C.ja;
+  const k = careerState.stage + 1, total = C.stages.length, last = k === total;
+  const st = C.stages[careerState.stage];
+  const bn = careerBattleName(st.battle);
+  const rating = careerRating(cid, careerState.misses);
+  const rTitle = rating.split(' — ')[0];
+  let text;
+  if (LANG === 'en') {
+    const rt = `${careerState.misses} ${careerState.misses === 1 ? 'retry' : 'retries'}`;
+    text = last
+      ? `I completed the life of ${L.name}! (${total} battles, ${rt})\nRating: "${rTitle}"\n${t('sh.tagLife')}`
+      : `Life of ${L.name}: cleared ${bn}! (battle ${k} of ${total}, ${rt})\n${t('sh.tagLife')}`;
+  } else {
+    text = last
+      ? `${L.name}の生涯をクリア！（全${total}戦・やり直し${careerState.misses}回）\n評価「${rTitle}」\n${t('sh.tagLife')}`
+      : `${L.name}の生涯 第${k}戦「${bn}」をクリア！（${k}/${total}・やり直し${careerState.misses}回）\n${t('sh.tagLife')}`;
+  }
+  return {
+    kind: 'career', text, url: shareLink({ view: 'career', c: cid }),
+    card: { name: L.name, sub: L.sub, life: L.life, last, k, total, battle: bn, year: st.year, rating: rTitle,
+      ratingFull: rating, misses: careerState.misses, kamon: careerKamon(cid),
+      stages: C.stages.map(s => careerBattleName(s.battle)) },
+  };
+}
+
+// ---- 画像づくり ----
+function shareLoadImg(src) {
+  return new Promise(res => {
+    if (!src) return res(null);
+    const im = new Image();
+    let done = false;
+    const fin = v => { if (!done) { done = true; res(v); } };
+    im.onload = () => fin(im); im.onerror = () => fin(null);
+    setTimeout(() => fin(im.complete && im.naturalWidth ? im : null), 2500);
+    im.src = src;
+  });
+}
+async function shareFonts(specs) {
+  if (!document.fonts || !document.fonts.load) return;
+  try {
+    await Promise.race([
+      Promise.all(specs.map(([f, txt]) => document.fonts.load(f, txt).catch(() => null))),
+      new Promise(r => setTimeout(r, 3000)),
+    ]);
+  } catch (e) { /* フォントが来なくても代わりの書体で描く */ }
+}
+function shareWrap(ctx, text, maxW, maxLines) {
+  const out = [];
+  const en = LANG === 'en';
+  const tokens = en ? text.split(/(\s+)/) : Array.from(text);
+  let line = '';
+  for (const tk of tokens) {
+    const test = line + tk;
+    if (ctx.measureText(test).width > maxW && line.trim()) {
+      out.push(line.trim()); line = tk.trimStart ? tk.trimStart() : tk;
+      if (out.length === maxLines) break;
+    } else line = test;
+  }
+  if (out.length < maxLines && line.trim()) out.push(line.trim());
+  if (out.length === maxLines) {
+    const used = out.join(en ? ' ' : '').length;
+    if (used < text.replace(/\s+/g, en ? ' ' : '').length - 1) {
+      let s = out[maxLines - 1];
+      while (s.length && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+      out[maxLines - 1] = s + '…';
+    }
+  }
+  return out;
+}
+function shareFit(ctx, text, font, size, maxW, min) {
+  let s = size;
+  while (s > min) { ctx.font = font.replace('{s}', s); if (ctx.measureText(text).width <= maxW) break; s -= 2; }
+  ctx.font = font.replace('{s}', s);
+  return s;
+}
+function shareRound(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function shareKamonCircle(ctx, im, cx, cy, r, ring, bg) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = ring; ctx.stroke();
+  if (im) {
+    ctx.beginPath(); ctx.arc(cx, cy, r - 6, 0, Math.PI * 2); ctx.clip();
+    const s = (r - 12) * 2;
+    ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s);
+  }
+  ctx.restore();
+}
+
+async function shareDrawEnding(c) {
+  const W = 1200, H = 630;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const all = c.battle + c.label + c.name + c.desc + c.count + 'sengoku1600.shop' + t('sh.whatif') + t('sh.tagIf');
+  await shareFonts([['400 60px "Dela Gothic One"', all], ['800 30px "M PLUS Rounded 1c"', all]]);
+  const ims = await Promise.all(c.kamons.slice(0, 2).map(shareLoadImg));
+  const DG = '"Dela Gothic One", "M PLUS Rounded 1c", sans-serif', MR = '"M PLUS Rounded 1c", sans-serif';
+  // 背景: 黄色に水玉
+  ctx.fillStyle = '#ffd23f'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let y = 18; y < H; y += 36) for (let x = (y / 36 % 2) * 18 + 18; x < W; x += 36) { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); }
+  // 白い札(影つき)
+  const px = 60, py = 56, pw = W - 120, ph = H - 112;
+  ctx.fillStyle = '#1b1b1f'; shareRound(ctx, px + 12, py + 12, pw, ph, 30); ctx.fill();
+  ctx.fillStyle = '#fff'; shareRound(ctx, px, py, pw, ph, 30); ctx.fill();
+  ctx.save(); shareRound(ctx, px, py, pw, ph, 30); ctx.clip();
+  const cols = ['#ffd23f', '#ff4f9a', '#23c4f8'];
+  for (let x = px, i = 0; x < px + pw; x += 32, i++) { ctx.fillStyle = cols[i % 3]; ctx.fillRect(x, py, 32, 16); }
+  ctx.restore();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#1b1b1f'; shareRound(ctx, px, py, pw, ph, 30); ctx.stroke();
+  const L = px + 52, R = px + pw - 52;
+  // 左上: もしも合戦のタグ
+  ctx.font = `900 24px ${MR}`;
+  const tag = t('sh.whatif'), tw = ctx.measureText(tag).width + 36;
+  ctx.fillStyle = '#ff4f9a'; shareRound(ctx, L, py + 46, tw, 44, 22); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#1b1b1f'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(tag, L + 18, py + 69);
+  // 合戦名
+  const kamW = ims.filter(Boolean).length ? 190 : 0;
+  ctx.fillStyle = '#1b1b1f';
+  shareFit(ctx, `${c.battle}  ${c.year}`, `400 {s}px ${DG}`, 40, R - L - tw - 30 - kamW, 24);
+  ctx.fillText(`${c.battle}  ${c.year}`, L + tw + 22, py + 70);
+  // 家紋(左右の総大将)
+  ims.filter(Boolean).forEach((im, i) => shareKamonCircle(ctx, im, R - 48 - i * 104, py + 74, 44, '#1b1b1f', '#fff8e0'));
+  // 結末の番号
+  ctx.font = `900 26px ${MR}`; ctx.fillStyle = '#ff4f9a'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(c.label, L, py + 182);
+  // 結末の名前(大きく)
+  const sz = shareFit(ctx, c.name, `400 {s}px ${DG}`, 100, R - L, 44);
+  let y = py + 182 + sz + 16;
+  if (ctx.measureText(c.name).width > R - L) {
+    const lines = shareWrap(ctx, c.name, R - L, 2);
+    lines.forEach(l => { ctx.fillStyle = '#1b1b1f'; ctx.fillText(l, L, y); y += sz + 8; });
+    y -= sz + 8;
+  } else { ctx.fillStyle = '#1b1b1f'; ctx.fillText(c.name, L, y); }
+  // 説明
+  ctx.font = `800 34px ${MR}`; ctx.fillStyle = '#3a3a44';
+  y += 70;
+  shareWrap(ctx, c.desc, R - L, 2).forEach(l => { ctx.fillText(l, L, y); y += 50; });
+  // 見つけた結末の丸と数
+  const by = py + ph - 58;
+  c.dots.forEach((d, i) => {
+    const x = L + 18 + i * 44;
+    ctx.beginPath(); ctx.arc(x, by, d.now ? 16 : 13, 0, Math.PI * 2);
+    ctx.fillStyle = d.now ? '#ffd23f' : d.on ? '#1b1b1f' : '#fff'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#1b1b1f'; ctx.stroke();
+  });
+  ctx.font = `900 24px ${MR}`; ctx.fillStyle = '#1b1b1f'; ctx.textBaseline = 'middle';
+  ctx.fillText(c.count, L + 18 + c.dots.length * 44 + 8, by + 1);
+  ctx.textAlign = 'right'; ctx.font = `400 28px ${DG}`;
+  ctx.fillText('sengoku1600.shop', R, by + 1);
+  ctx.textAlign = 'left';
+  return cv;
+}
+
+async function shareDrawCareer(c) {
+  const W = 1200, H = 630;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const head = c.last ? t('cr.lifeClear') : `${t('cr.stage').replace('{n}', c.k)} ${t('cr.clear')}`;
+  const all = c.name + c.sub + c.life + head + c.battle + c.rating + c.stages.join('') + t('sh.life') + t('cr.misses') + 'sengoku1600.shop0123456789/・';
+  await shareFonts([['800 80px "Shippori Mincho B1"', all], ['900 40px "Noto Serif JP"', all]]);
+  const im = await shareLoadImg(c.kamon);
+  const SM = '"Shippori Mincho B1", "Noto Serif JP", serif', NS = '"Noto Serif JP", serif';
+  // 背景: 墨色、右に大きな家紋をうっすら
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#221a10'); g.addColorStop(1, '#0d0a06');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (im) { ctx.save(); ctx.globalAlpha = 0.13; ctx.drawImage(im, W - 520, H / 2 - 290, 580, 580); ctx.restore(); }
+  // 金の枠
+  ctx.strokeStyle = '#c9a961'; ctx.lineWidth = 3; ctx.strokeRect(28, 28, W - 56, H - 56);
+  ctx.strokeStyle = 'rgba(201,169,97,0.4)'; ctx.lineWidth = 1.5; ctx.strokeRect(40, 40, W - 80, H - 80);
+  const L = 92, R = W - 92;
+  // 上: 武将の生涯 · 生年〜没年
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `700 26px ${NS}`; ctx.fillStyle = '#c9a961';
+  ctx.fillText(`${t('sh.life')}  ·  ${c.life}`, L, 112);
+  // 家紋の丸
+  if (im) shareKamonCircle(ctx, im, R - 66, 128, 62, '#c9a961', '#f4e8cc');
+  // 名前
+  ctx.fillStyle = '#f4e8cc';
+  shareFit(ctx, c.name, `800 {s}px ${SM}`, 92, R - L - 170, 50);
+  ctx.fillText(c.name, L, 222);
+  ctx.font = `600 30px ${SM}`; ctx.fillStyle = 'rgba(244,232,204,0.75)';
+  ctx.fillText(shareWrap(ctx, c.sub, R - L - 170, 1)[0] || '', L, 274);
+  // クリアの帯
+  const bandY = 314;
+  ctx.fillStyle = c.last ? '#a32222' : 'rgba(163,34,34,0.85)';
+  ctx.fillRect(L, bandY, R - L, 84);
+  ctx.strokeStyle = '#f4c542'; ctx.lineWidth = 2; ctx.strokeRect(L, bandY, R - L, 84);
+  ctx.fillStyle = '#fff4d8'; ctx.textBaseline = 'middle';
+  ctx.font = `900 42px ${NS}`;
+  ctx.fillText(head, L + 28, bandY + 44);
+  const hw = ctx.measureText(head).width;
+  const right = c.last ? `「${c.rating}」` : c.battle;
+  ctx.fillStyle = '#f4c542';
+  shareFit(ctx, right, `800 {s}px ${SM}`, 40, R - L - hw - 90, 24);
+  ctx.textAlign = 'right'; ctx.fillText(right, R - 28, bandY + 44); ctx.textAlign = 'left';
+  // 合戦の道のり(点と線)
+  const n = c.stages.length, ly = 446, x0 = L + 75, x1 = R - 75;
+  const step = n > 1 ? (x1 - x0) / (n - 1) : 0;
+  ctx.strokeStyle = 'rgba(201,169,97,0.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x0, ly); ctx.lineTo(x0 + step * (n - 1), ly); ctx.stroke();
+  ctx.font = `700 ${n > 6 ? 17 : 20}px ${NS}`; ctx.textAlign = 'center';
+  c.stages.forEach((s, i) => {
+    const x = x0 + step * i, done = i < c.k, now = i === c.k - 1;
+    ctx.beginPath(); ctx.arc(x, ly, now ? 15 : 11, 0, Math.PI * 2);
+    ctx.fillStyle = done ? (now ? '#f4c542' : '#c9a961') : '#2a2117'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#c9a961'; ctx.stroke();
+    ctx.fillStyle = done ? '#f4e8cc' : 'rgba(244,232,204,0.4)';
+    const lab = shareWrap(ctx, s, Math.min(150, Math.max(110, step - 12)), 2);
+    lab.forEach((l, j) => ctx.fillText(l, x, ly + 40 + j * 23));
+  });
+  ctx.textAlign = 'left';
+  // 下: やり直し回数とサイト名
+  ctx.font = `700 24px ${NS}`; ctx.fillStyle = 'rgba(244,232,204,0.7)'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(`${c.k} / ${c.total}  ·  ` + (LANG === 'en' ? `${c.misses} ${c.misses === 1 ? 'retry' : 'retries'}` : `${t('cr.misses')} ${c.misses}`), L, H - 58);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#c9a961'; ctx.font = `800 28px ${SM}`;
+  ctx.fillText('sengoku1600.shop', R, H - 58); ctx.textAlign = 'left';
+  return cv;
+}
+
+// ---- シェアの窓 ----
+function shareSheetEl() {
+  let el = document.getElementById('shareSheet');
+  if (el) return el;
+  el = document.createElement('div');
+  el.className = 'share-sheet'; el.id = 'shareSheet';
+  el.innerHTML = `<div class="ss-box" role="dialog" aria-modal="true">
+    <div class="ss-head"><span class="ss-title"></span><button type="button" class="ss-close" id="ssClose">✕</button></div>
+    <div class="ss-preview"><div class="ss-making"></div><img id="ssImg" alt=""></div>
+    <div class="ss-text" id="ssText"></div>
+    <div class="ss-btns">
+      <button type="button" class="ss-btn main" id="ssNative"></button>
+      <button type="button" class="ss-btn x" id="ssX"></button>
+      <button type="button" class="ss-btn line" id="ssLine"></button>
+      <button type="button" class="ss-btn" id="ssSave"></button>
+      <button type="button" class="ss-btn" id="ssCopy"></button>
+    </div></div>`;
+  (document.querySelector('.app') || document.body).appendChild(el);
+  el.addEventListener('click', e => { if (e.target === el) shareClose(); });
+  el.querySelector('#ssClose').addEventListener('click', shareClose);
+  el.querySelector('#ssX').addEventListener('click', () => {
+    window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareState.text) + '&url=' + encodeURIComponent(shareState.url), '_blank', 'noopener');
+  });
+  el.querySelector('#ssLine').addEventListener('click', () => {
+    window.open('https://line.me/R/share?text=' + encodeURIComponent(shareState.text + '\n' + shareState.url), '_blank', 'noopener');
+  });
+  el.querySelector('#ssNative').addEventListener('click', async () => {
+    const data = { title: document.title, text: shareState.text, url: shareState.url };
+    try {
+      if (shareState.file && navigator.canShare && navigator.canShare({ files: [shareState.file] })) {
+        await navigator.share({ ...data, files: [shareState.file] });
+      } else await navigator.share(data);
+    } catch (e) { /* 閉じただけ */ }
+  });
+  el.querySelector('#ssSave').addEventListener('click', () => {
+    if (!shareState.blob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(shareState.blob);
+    a.download = shareState.fileName || 'sengoku-result.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  el.querySelector('#ssCopy').addEventListener('click', async (e) => {
+    const btn = e.currentTarget, s = shareState.text + '\n' + shareState.url;
+    let ok = false;
+    try { await navigator.clipboard.writeText(s); ok = true; } catch (err) {
+      try {
+        const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+      } catch (e2) { ok = false; }
+    }
+    if (ok) { btn.textContent = t('sh.copied'); btn.classList.add('done'); }
+  });
+  return el;
+}
+async function shareOpen(kind) {
+  const d = kind === 'career' ? shareCareerData() : shareEndingData();
+  const el = shareSheetEl();
+  const token = ++shareState.token;
+  Object.assign(shareState, { text: d.text, url: d.url, blob: null, file: null, kind,
+    fileName: kind === 'career' ? `sengoku-life-${careerState.cid}.png` : `sengoku-ending-${BATTLE_ID}.png` });
+  el.classList.toggle('pop', kind !== 'career');
+  el.querySelector('.ss-title').textContent = t('sh.title');
+  el.querySelector('#ssText').textContent = d.text + '\n' + d.url;
+  el.querySelector('.ss-making').textContent = t('sh.making');
+  const img = el.querySelector('#ssImg');
+  img.removeAttribute('src'); img.classList.remove('ready');
+  el.querySelector('.ss-preview').classList.remove('ready');
+  const nat = el.querySelector('#ssNative');
+  nat.textContent = t('sh.native');
+  nat.hidden = !navigator.share;
+  nat.disabled = true;
+  el.querySelector('#ssX').textContent = t('sh.x');
+  el.querySelector('#ssLine').textContent = t('sh.line');
+  const sv = el.querySelector('#ssSave'); sv.textContent = t('sh.save'); sv.disabled = true;
+  const cp = el.querySelector('#ssCopy'); cp.textContent = t('sh.copy'); cp.classList.remove('done');
+  el.classList.add('active');
+  let cv = null;
+  try { cv = kind === 'career' ? await shareDrawCareer(d.card) : await shareDrawEnding(d.card); } catch (e) { cv = null; }
+  if (token !== shareState.token) return;
+  if (cv) {
+    const blob = await new Promise(r => { try { cv.toBlob(r, 'image/png'); } catch (e) { r(null); } });
+    if (token !== shareState.token) return;
+    if (blob) {
+      shareState.blob = blob;
+      try { shareState.file = new File([blob], shareState.fileName, { type: 'image/png' }); } catch (e) { shareState.file = null; }
+      img.src = URL.createObjectURL(blob);
+      img.classList.add('ready');
+      el.querySelector('.ss-preview').classList.add('ready');
+      sv.disabled = false;
+      if (!shareState.file || !navigator.canShare || !navigator.canShare({ files: [shareState.file] })) nat.textContent = t('sh.btn');
+    }
+  }
+  nat.disabled = false;
+  el.dataset.ready = '1';
+}
+function shareClose() {
+  const el = document.getElementById('shareSheet');
+  if (!el) return;
+  shareState.token++;
+  el.classList.remove('active');
+  delete el.dataset.ready;
+  const img = el.querySelector('#ssImg');
+  if (img && img.src && img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+}
+
+// ---- シェアされたリンクを開いたとき(?view=career&c=ieyasu)は、その武将の年表を見せる ----
+function shareAutoOpen() {
+  let q;
+  try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  if (q.get('view') !== 'career' || q.get('career')) return;
+  const c = q.get('c');
+  if (c && CAREERS[c]) careerSel = c;
+  renderCareer();
+  showScreen('career');
+  q.delete('view'); q.delete('c');
+  const qs = q.toString();
+  try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) { /* ignore */ }
+}
+
 // ========= 初期レンダリング =========
 initConfig();
 prepareBattleDom();
@@ -22622,6 +23057,7 @@ applyStaticI18n();
 renderEras();
 renderTitle();
 autoOpenBattle();
+shareAutoOpen();
 document.querySelectorAll('.lang-toggle [data-lang]').forEach(btn => {
   btn.addEventListener('click', () => setLang(btn.dataset.lang));
 });
